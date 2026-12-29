@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html data-wide lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C10">
+<title>ژورنال کمانگر — پراپ یک کا SV Funded</title>
+<style>
+/* ============================================================
+   LOOK: luxury obsidian & brushed gold trading terminal.
+   Three things this page could be: (1) a black-glass pro trading
+   terminal with a gold hairline bezel; (2) a leather-bound trade
+   ledger with a brass clasp; (3) a gold-plated Swiss wall calendar.
+   Chosen: the black-glass terminal (obsidian #0A0C10, card
+   #12161E, hairline #262D3B, brushed gold #E8B84B, sky-blue active
+   pill #73C7F8, emerald profit, crimson loss). Everything sits on
+   the obsidian ground in compact rounded tiles with hairline borders.
+   ============================================================ */
+:root{
+  --bg:#0A0C10;
+  --surface:#12161E;
+  --elev:#171C26;
+  --border:#262D3B;
+  --border2:#323B4D;
+  --gold:#E8B84B;
+  --gold2:#C49228;
+  --gold-hi:#F7D57E;
+  --gold-soft:rgba(232,184,75,.12);
+  --blue:#73C7F8;
+  --green:#1DC279;
+  --green-bg:rgba(29,194,121,.16);
+  --red:#E55353;
+  --red-bg:rgba(229,83,83,.16);
+  --text:#EDF1F7;
+  --muted:#8A94A6;
+  --dim:#5F6A7D;
+  --r:14px;
+  --font:"Pretendard","Vazirmatn","IRANSansX","Segoe UI",Tahoma,system-ui,sans-serif;
+  --font-num:"Pretendard","Segoe UI",Tahoma,system-ui,sans-serif;
+  --font-head:"Barlow Condensed","Pretendard",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{color-scheme:dark;}
+html,body{margin:0;padding:0;}
+body{
+  background:radial-gradient(900px 420px at 50% -120px, rgba(232,184,75,.10), transparent 60%), var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.55;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.sheet-open{overflow:hidden;}
+button{font-family:inherit;}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px;}
+.num{direction:ltr;unicode-bidi:isolate;font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:0;}
+.up{color:var(--green);} .dn{color:var(--red);} .mut{color:var(--muted);} .gold{color:var(--gold);}
+
+#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative;}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px 10px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(10,12,16,.88);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(232,184,75,.22);
+}
+.crest{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(232,184,75,.22));}
+.crest svg{width:100%;height:100%;display:block;}
+.brand{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;}
+.brand-name{
+  font-size:18px;font-weight:800;letter-spacing:-.2px;
+  background:linear-gradient(180deg,#F8DC90,#E8B84B 55%,#B98A22);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  white-space:nowrap;
+}
+.brand-sub{
+  font-family:var(--font-head);
+  font-size:10px;letter-spacing:2px;color:var(--muted);
+  direction:ltr;text-align:right;margin-top:1px;
+}
+.add-trade-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  min-height:40px;padding:0 13px;border:0;border-radius:999px;
+  background:linear-gradient(180deg,#F4CF71,#C49228);
+  color:#171006;font-weight:800;font-size:13.5px;cursor:pointer;
+  box-shadow:0 4px 16px rgba(232,184,75,.25), inset 0 1px 0 rgba(255,255,255,.35);
+  white-space:nowrap;
+}
+.add-trade-btn svg{width:15px;height:15px;}
+.add-trade-btn:active{transform:scale(.96);}
+
+/* ---------- Main / views ---------- */
+.main{padding:10px 10px calc(92px + env(safe-area-inset-bottom));}
+.view{display:none;flex-direction:column;gap:10px;}
+.view.active{display:flex;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 13px;min-width:0;}
+.sec-title{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.2px;margin:6px 2px 0;display:flex;align-items:center;gap:7px;}
+.sec-title::before{content:"";width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,var(--gold-hi),var(--gold2));}
+.hint{font-size:10.5px;color:var(--dim);text-align:center;margin:2px 0 0;}
+
+/* ---------- Balance card ---------- */
+.balance-card{
+  position:relative;overflow:hidden;padding:13px 14px 12px;
+  background:linear-gradient(180deg,#151A25 0%,#0F131A 100%);
+  border-color:#2B3344;
+}
+.balance-card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(232,184,75,.75),transparent);}
+.bc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.bc-label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-top:3px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(29,194,121,.9);display:inline-block;animation:pulse 2.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.bc-value{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.5px;text-align:left;}
+.bc-return{font-size:13px;font-weight:800;text-align:left;margin-top:3px;white-space:nowrap;}
+.bc-date{font-size:11px;color:var(--muted);margin-top:3px;direction:rtl;}
+.bc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;}
+.bc-stat{background:rgba(10,13,18,.55);border:1px solid #222937;border-radius:10px;padding:6px 8px;min-width:0;}
+.bc-stat span{display:block;font-size:9.5px;color:var(--dim);white-space:nowrap;}
+.bc-stat b{display:block;font-size:13px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bc-stat em{font-style:normal;font-size:11px;font-weight:600;display:block;margin-top:1px;}
+.rule-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px;}
+.rs-chip{background:rgba(10,13,18,.55);border:1px solid #222937;border-radius:9px;padding:5px 5px 4px;text-align:center;min-width:0;overflow:hidden;}
+.rs-chip span{display:block;font-size:8.5px;color:var(--dim);white-space:nowrap;}
+.rs-chip b{display:block;font-size:11px;font-weight:700;margin-top:1px;white-space:nowrap;}
+.rs-chip.ok b{color:var(--green);}
+.rs-chip.warn{border-color:rgba(232,184,75,.5);} .rs-chip.warn b{color:var(--gold);}
+.rs-chip.bad{border-color:rgba(229,83,83,.65);background:rgba(229,83,83,.12);} .rs-chip.bad b{color:var(--red);}
+
+/* ---------- Month switcher ---------- */
+.month-nav{
+  display:grid;grid-template-columns:42px 1fr auto 42px;align-items:center;gap:6px;
+  direction:ltr;padding:2px 2px 0;
+}
+.month-title{text-align:center;min-width:0;direction:rtl;}
+.m-greg{font-family:var(--font-head);font-size:19px;font-weight:600;letter-spacing:.4px;color:var(--text);direction:ltr;line-height:1.1;}
+.m-jal{font-size:11.5px;color:var(--gold);margin-top:1px;font-weight:600;}
+.mn-btn{
+  width:42px;height:42px;border-radius:12px;border:1px solid rgba(232,184,75,.45);
+  background:linear-gradient(180deg,#1B2130,#12161E);color:var(--gold);
+  font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.mn-btn:active{background:#232B3C;transform:scale(.95);}
+.today-chip{
+  height:30px;padding:0 11px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--blue);color:#0A0C10;font-weight:800;font-size:12px;white-space:nowrap;
+  box-shadow:0 3px 12px rgba(115,199,248,.25);
+}
+.today-chip:active{transform:scale(.95);}
+
+/* ---------- Calendar ---------- */
+.cal-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px 5px 7px;}
+.cal-head{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.05fr);gap:2px;direction:ltr;padding:2px 1px 5px;}
+.cal-head span{font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--muted);text-align:center;}
+.cal-head span.wk-head{color:var(--gold);letter-spacing:.3px;}
+.cal-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.05fr);gap:2px;direction:ltr;margin-bottom:2px;}
+.cal-row:last-child{margin-bottom:0;}
+.day{
+  min-width:0;min-height:58px;position:relative;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;
+  padding:3px 1px 3px;border-radius:9px;border:1px solid var(--border);
+  background:#10141B;color:var(--text);cursor:pointer;text-align:center;
+  transition:transform .08s, background .15s;
+}
+.day:active{transform:scale(.96);}
+.day.out{opacity:.38;}
+.day.win{background:linear-gradient(180deg,rgba(29,194,121,.22) 0%,rgba(29,194,121,.07) 100%);border-color:rgba(29,194,121,.48);}
+.day.loss{background:linear-gradient(180deg,rgba(229,83,83,.22) 0%,rgba(229,83,83,.07) 100%);border-color:rgba(229,83,83,.48);}
+.day.today{box-shadow:0 0 0 1.5px var(--gold), 0 0 14px rgba(232,184,75,.28);border-color:transparent;}
+.d-top{display:flex;align-items:center;justify-content:center;gap:3px;line-height:1;}
+.d-greg{font-family:var(--font-num);font-size:clamp(9.5px,2.9vw,12px);font-weight:700;}
+.today-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold);display:inline-block;}
+.d-jal{font-size:clamp(6.8px,2.05vw,9px);color:var(--muted);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+.d-pnl{font-size:clamp(8px,2.35vw,10.5px);font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;}
+.d-pct{font-size:clamp(7px,2.1vw,9.5px);font-weight:700;line-height:1.1;opacity:.95;white-space:nowrap;overflow:hidden;}
+.d-cnt{font-size:clamp(6.5px,1.95vw,8.5px);color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;}
+.d-dash{flex:1;display:flex;align-items:center;justify-content:center;color:#3A4356;font-size:11px;}
+.wk{
+  min-width:0;border-radius:9px;border:1px solid var(--border);background:#12161E;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 1px;text-align:center;overflow:hidden;
+}
+.wk.win{border-color:rgba(29,194,121,.4);background:rgba(29,194,121,.07);}
+.wk.loss{border-color:rgba(229,83,83,.4);background:rgba(229,83,83,.07);}
+.wk-l{font-size:clamp(6.5px,1.95vw,8.5px);color:var(--gold);font-weight:700;white-space:nowrap;}
+.wk-p{font-size:clamp(8px,2.3vw,10px);font-weight:800;white-space:nowrap;overflow:hidden;max-width:100%;}
+.wk-pct{font-size:clamp(6.6px,1.95vw,8.5px);font-weight:700;white-space:nowrap;overflow:hidden;max-width:100%;}
+.wk-c{font-size:clamp(6px,1.85vw,8px);color:var(--muted);white-space:nowrap;}
+
+/* ---------- Bottom tab bar ---------- */
+.tabbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
+  width:100%;max-width:560px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  background:rgba(11,14,20,.93);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:54px;border:0;background:none;color:var(--dim);font-size:10.5px;font-weight:600;cursor:pointer;
+  border-radius:10px;padding:4px 0;
+}
+.tab svg{width:21px;height:21px;}
+.tab:active{background:rgba(255,255,255,.05);}
+.tab.active{color:var(--gold);}
+.tab.active::before{
+  content:"";position:absolute;top:-5px;width:26px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold-hi),var(--gold));
+  box-shadow:0 0 10px rgba(232,184,75,.85);
+}
+
+/* ---------- Sheet (bottom modal) ---------- */
+.sheet-backdrop{position:fixed;inset:0;z-index:55;background:rgba(3,5,8,.72);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;}
+.sheet-backdrop.open{opacity:1;}
+.sheet{
+  position:fixed;left:50%;bottom:0;z-index:60;width:100%;max-width:560px;
+  max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  transform:translate(-50%,104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(180deg,#161B26 0%,#0D1118 100%);
+  border:1px solid #2D3546;border-bottom:0;border-radius:20px 20px 0 0;
+  padding:6px 13px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -20px 60px rgba(0,0,0,.65);
+  -webkit-overflow-scrolling:touch;
+}
+.sheet.open{transform:translate(-50%,0);}
+.sheet-grab{width:38px;height:4px;border-radius:4px;background:#3A4356;margin:2px auto 8px;}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:sticky;top:-6px;background:linear-gradient(180deg,#161B26 80%,rgba(22,27,38,0));padding:2px 0 8px;z-index:2;}
+.sh-greg{font-size:16px;font-weight:800;}
+.sh-jal{font-size:12px;color:var(--gold);margin-top:2px;font-weight:600;}
+.sh-jal .num{color:var(--muted);font-weight:500;}
+.icon-btn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;border:1px solid var(--border);
+  background:var(--elev);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.icon-btn svg{width:17px;height:17px;}
+.icon-btn:active{background:#222938;}
+.sh-sum{
+  display:flex;flex-direction:column;gap:3px;border-radius:12px;border:1px solid var(--border);
+  background:#10141B;padding:9px 11px;margin-bottom:10px;
+}
+.sh-sum.win{border-color:rgba(29,194,121,.45);background:rgba(29,194,121,.08);}
+.sh-sum.loss{border-color:rgba(229,83,83,.45);background:rgba(229,83,83,.08);}
+.sh-sum-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+.sh-sum-main b{font-size:19px;font-weight:800;}
+.sh-sum-main .pct-badge{font-size:13px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.06);}
+.sh-sum-sub{font-size:10.5px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 10px;}
+.day-trades{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.empty-note{font-size:12px;color:var(--dim);text-align:center;padding:12px 8px;border:1px dashed #2A3242;border-radius:12px;}
+
+/* ---------- Trade card ---------- */
+.trade-card{border:1px solid var(--border);border-radius:13px;background:#10141B;padding:9px 10px;min-width:0;}
+.trade-card.pos{border-color:rgba(29,194,121,.38);}
+.trade-card.neg{border-color:rgba(229,83,83,.38);}
+.tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tc-left{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;}
+.dir-pill{font-family:var(--font-head);font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 7px;border-radius:6px;direction:ltr;}
+.dir-pill.buy{background:rgba(29,194,121,.18);color:var(--green);border:1px solid rgba(29,194,121,.4);}
+.dir-pill.sell{background:rgba(229,83,83,.18);color:var(--red);border:1px solid rgba(229,83,83,.4);}
+.tc-sym{font-weight:800;font-size:13px;direction:ltr;}
+.tc-lot{font-size:10px;color:var(--muted);}
+.tc-pnl{text-align:left;line-height:1.15;}
+.tc-pnl b{display:block;font-size:16px;font-weight:800;white-space:nowrap;}
+.tc-pnl span{display:block;font-size:10.5px;font-weight:700;opacity:.9;}
+.tc-meta{font-size:10.5px;color:var(--muted);margin-top:5px;display:flex;flex-wrap:wrap;gap:2px 8px;line-height:1.5;}
+.tc-meta .sep{color:#3A4356;}
+.tc-note{font-size:11.5px;color:#C6CEDB;margin-top:5px;background:rgba(255,255,255,.03);border-radius:8px;padding:5px 8px;white-space:pre-wrap;word-break:break-word;}
+.tc-actions{display:flex;gap:6px;margin-top:8px;}
+.tc-btn{
+  flex:1;min-height:38px;border-radius:9px;border:1px solid var(--border2);background:var(--elev);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;
+}
+.tc-btn:active{background:#212939;}
+.tc-btn.del{color:#FF9A9A;border-color:rgba(229,83,83,.35);background:rgba(229,83,83,.07);}
+.tc-btn.del.armed{background:var(--red);color:#180505;font-weight:800;border-color:var(--red);}
+
+/* ---------- Trade form ---------- */
+.trade-form{border-top:1px dashed #2A3242;padding-top:10px;}
+.tf-title{font-size:13px;font-weight:800;color:var(--gold);margin-bottom:8px;}
+.tf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 8px;}
+.tf-field{min-width:0;}
+.tf-field.span2{grid-column:1 / -1;}
+.tf-field>label,.field-label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.req{color:var(--red);}
+.input{
+  width:100%;min-height:44px;border-radius:10px;border:1px solid var(--border);
+  background:#0C1017;color:var(--text);font-family:var(--font);font-size:16px;padding:8px 10px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.input::placeholder{color:#4A5468;}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,184,75,.14);}
+textarea.input{min-height:62px;resize:vertical;line-height:1.6;font-size:15px;}
+.num-in{direction:ltr;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;}
+select.input{appearance:none;-webkit-appearance:none;padding-left:26px;font-size:14px;}
+.sel-wrap{position:relative;}
+.sel-wrap::after{content:"";position:absolute;left:11px;top:50%;margin-top:-3px;border:5px solid transparent;border-top-color:var(--muted);pointer-events:none;}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.chip{
+  min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--border2);
+  background:var(--elev);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;direction:ltr;
+  font-family:var(--font-head);letter-spacing:.4px;
+}
+.chip.active{background:var(--blue);color:#0A0C10;border-color:var(--blue);box-shadow:0 2px 10px rgba(115,199,248,.25);}
+.dir-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.dir-pill-btn{
+  min-height:44px;border-radius:10px;border:1px solid var(--border2);background:#0C1017;color:var(--muted);
+  font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;direction:ltr;
+}
+.dir-pill-btn.buy.active{background:rgba(29,194,121,.2);border-color:var(--green);color:var(--green);}
+.dir-pill-btn.sell.active{background:rgba(229,83,83,.2);border-color:var(--red);color:var(--red);}
+.switch-row{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:12.5px;color:var(--text);user-select:none;}
+.switch-row input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
+.switch-row .chk{
+  width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3A4356;background:#0C1017;position:relative;transition:.15s;
+}
+.switch-row input:checked + .chk{background:linear-gradient(180deg,#F2CB6C,#C49228);border-color:var(--gold);}
+.switch-row input:checked + .chk::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #120D03;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.tf-actions{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+.gold-btn{
+  width:100%;min-height:46px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#F2CB6C,#C49228);color:#171006;font-weight:800;font-size:14px;
+  box-shadow:0 6px 18px rgba(232,184,75,.2), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.gold-btn:active{transform:scale(.985);}
+.ghost-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--border2);
+  background:var(--elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+}
+.ghost-btn:active{background:#212939;}
+.ghost-btn.small{min-height:36px;padding:0 11px;font-size:12px;border-radius:10px;}
+
+/* ---------- Analytics ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px 11px;min-width:0;}
+.kpi-label{font-size:10.5px;color:var(--muted);margin-bottom:3px;}
+.kpi-val{font-size:20px;font-weight:800;line-height:1.15;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kpi-val.sm{font-size:14.5px;}
+.kpi-sub{font-size:9.8px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-card{padding:11px 10px 6px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 4px;}
+.card-title{font-size:12.5px;font-weight:800;color:var(--text);}
+.card-sub{font-size:10px;color:var(--muted);}
+.chart-wrap svg{width:100%;height:auto;display:block;}
+.chart-label{fill:#6F7A8E;font-size:10.5px;font-family:"Pretendard","Segoe UI",sans-serif;direction:ltr;}
+.chart-empty{fill:#6F7A8E;font-size:12px;font-family:"Pretendard",sans-serif;}
+.rules-box{display:flex;flex-direction:column;gap:7px;}
+.rule-card{border:1px solid var(--border);border-radius:13px;background:var(--surface);padding:9px 11px 10px;}
+.rule-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.rule-name{font-size:12.5px;font-weight:800;}
+.rule-val{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
+.rule-bar{height:6px;border-radius:4px;background:#1C2230;overflow:hidden;margin:6px 0 6px;}
+.rule-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1DC279,#3BE39C);transition:width .35s;}
+.rule-card.warn .rule-bar i{background:linear-gradient(90deg,#C49228,#E8B84B);}
+.rule-card.bad .rule-bar i{background:linear-gradient(90deg,#B93A3A,#E55353);}
+.rule-card.bad{border-color:rgba(229,83,83,.55);background:rgba(229,83,83,.06);}
+.rule-card.wait{opacity:.85;}
+.rule-sub{font-size:10.8px;color:var(--muted);line-height:1.7;}
+.rule-sub b{color:var(--text);font-weight:700;}
+.rule-foot{font-size:9.8px;color:var(--dim);margin-top:4px;line-height:1.6;}
+.rem-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #1D2331;font-size:11.5px;color:#C6CEDB;line-height:1.65;}
+.rem-item:last-child{border-bottom:0;}
+.rem-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:7px;flex:0 0 5px;}
+
+/* ---------- Plan ---------- */
+.plan-head{display:flex;flex-direction:column;gap:8px;}
+.plan-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.plan-title{font-size:14px;font-weight:800;}
+.plan-count{font-size:12px;font-weight:800;color:var(--gold);background:var(--gold-soft);padding:2px 10px;border-radius:999px;}
+.bar{height:7px;border-radius:5px;background:#1C2230;overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#C49228,#F2CB6C,#E8B84B);transition:width .3s;}
+.checklist{display:flex;flex-direction:column;gap:6px;}
+.chk-item{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:right;
+  padding:8px 11px;border-radius:13px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:12.5px;line-height:1.55;cursor:pointer;font-family:inherit;
+}
+.chk-item:active{background:var(--elev);}
+.chk-box{
+  width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.5px solid #3A4356;background:#0C1017;
+  display:flex;align-items:center;justify-content:center;color:#120D03;transition:.15s;
+}
+.chk-box svg{width:13px;height:13px;opacity:0;}
+.chk-item.done{border-color:rgba(29,194,121,.45);background:rgba(29,194,121,.07);}
+.chk-item.done .chk-box{background:linear-gradient(180deg,#F2CB6C,#C49228);border-color:var(--gold);}
+.chk-item.done .chk-box svg{opacity:1;}
+.chk-item.done .chk-text{color:#C9D2DF;}
+.strat-card{padding:0;overflow:hidden;}
+.strat-card summary{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 13px;cursor:pointer;font-size:13px;font-weight:800;color:var(--text);
+}
+.strat-card summary::-webkit-details-marker{display:none;}
+.strat-card summary .chev{color:var(--gold);font-size:16px;transition:transform .2s;line-height:1;}
+.strat-card[open] summary .chev{transform:rotate(180deg);}
+.strat-card summary .en{direction:ltr;font-family:var(--font-head);letter-spacing:.5px;font-size:14px;color:var(--gold);}
+.strat-body{padding:0 13px 12px;font-size:11.8px;color:var(--muted);line-height:1.8;}
+.strat-body ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;}
+.strat-body li{padding-right:12px;position:relative;}
+.strat-body li::before{content:"";position:absolute;right:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--gold);}
+.strat-body b{color:#D7DEEA;}
+
+/* ---------- Psychology ---------- */
+.psych-form{display:flex;flex-direction:column;gap:9px;}
+.date-row{display:flex;gap:7px;align-items:center;}
+.date-row .input{flex:1;min-width:0;}
+.jal-line{font-size:11.5px;color:var(--gold);font-weight:600;}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;}
+.pill-btn{
+  min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--border2);
+  background:var(--elev);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.pill-btn.active{background:linear-gradient(180deg,#F2CB6C,#C49228);color:#171006;border-color:var(--gold);font-weight:800;}
+.score-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+.pill-btn.score{padding:0;font-size:14px;font-weight:800;}
+.table-card{padding:6px 6px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:11.5px;}
+th{font-size:10px;color:var(--dim);font-weight:600;text-align:right;padding:6px 7px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:8px 7px;border-bottom:1px solid #1B2130;white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+.td-mood{font-weight:700;}
+.note-item{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;}
+.note-list{display:flex;flex-direction:column;gap:7px;}
+.note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);}
+.note-mood{font-size:10.5px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:1px 8px;border-radius:999px;}
+.note-text{font-size:12.5px;margin-top:5px;white-space:pre-wrap;word-break:break-word;color:#D7DEEA;}
+.note-meta{font-size:10px;color:var(--dim);margin-top:4px;}
+
+/* ---------- Settings ---------- */
+.set-form{display:flex;flex-direction:column;gap:9px;}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.set-row label{font-size:12.5px;color:var(--muted);flex:1;min-width:0;}
+.set-row .input{width:150px;flex:0 0 150px;min-height:42px;text-align:left;}
+.set-row .input.num-in{text-align:right;}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;}
+.file-label{position:relative;overflow:hidden;}
+.danger-card{border-color:rgba(229,83,83,.35);}
+.danger-btn{
+  width:100%;min-height:46px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(229,83,83,.5);background:rgba(229,83,83,.1);color:#FF9A9A;
+  font-size:13.5px;font-weight:700;
+}
+.danger-btn.armed{background:var(--red);color:#180505;border-color:var(--red);font-weight:800;}
+.schema-card .card-title{margin-bottom:6px;direction:ltr;text-align:left;font-family:var(--font-head);letter-spacing:.4px;}
+.schema{
+  margin:0;padding:10px;border-radius:10px;background:#0A0D13;border:1px solid var(--border);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.2px;line-height:1.6;color:#A9B6C9;
+  direction:ltr;text-align:left;overflow-x:auto;white-space:pre;
+}
+.muted{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0 0 9px;}
+.mt8{margin-top:8px;}
+.import-preview{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.8;}
+.err-line{color:#FF9A9A;font-size:12px;}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:#1D2534;border:1px solid rgba(232,184,75,.5);color:var(--text);
+  padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s, transform .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- Wide / small tweaks ---------- */
+@media (min-width:561px){
+  body{padding:0;}
+  .tabbar,.sheet{border-left:1px solid var(--border);border-right:1px solid var(--border);}
+}
+@media (max-width:370px){
+  .main{padding-left:7px;padding-right:7px;}
+  .balance-card{padding:11px 11px 10px;}
+  .bc-value{font-size:26px;}
+  .cal-wrap{padding:5px 4px 6px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <defs>
+          <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F7D57E"/>
+            <stop offset="0.55" stop-color="#E8B84B"/>
+            <stop offset="1" stop-color="#A97A1C"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 2.5 L42 8.5 V22 C42 32.5 34 41 24 45.5 C14 41 6 32.5 6 22 V8.5 Z" fill="#0F131A" stroke="url(#crestGold)" stroke-width="2"/>
+        <path d="M24 8 L39 12.7 V22 C39 30.8 32.4 38 24 42 C15.6 38 9 30.8 9 22 V12.7 Z" fill="none" stroke="url(#crestGold)" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M14 31 L20.5 23 L25 27 L33 16.5" fill="none" stroke="url(#crestGold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M26.5 16.5 H33.5 V23.5" fill="none" stroke="url(#crestGold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <div class="brand-name">ژورنال کمانگر</div>
+      <div class="brand-sub">SV FUNDED 1K</div>
+    </div>
+    <button class="add-trade-btn" id="quickAddBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      معامله
+    </button>
+  </header>
+
+  <main class="main">
+    <!-- ================= ژورنال ================= -->
+    <section class="view active" id="view-journal">
+      <div class="card balance-card" id="balanceCard"></div>
+
+      <div class="month-nav">
+        <button class="mn-btn" id="prevMonthBtn" type="button" aria-label="ماه قبل">‹</button>
+        <div class="month-title">
+          <div class="m-greg" id="mGreg">December 2026</div>
+          <div class="m-jal" id="mJal">آذر–دی ۱۴۰۵</div>
+        </div>
+        <button class="today-chip" id="todayChip" type="button">امروز</button>
+        <button class="mn-btn" id="nextMonthBtn" type="button" aria-label="ماه بعد">›</button>
+      </div>
+
+      <div class="cal-wrap">
+        <div class="cal-head">
+          <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span class="wk-head">Wk</span>
+        </div>
+        <div id="calBody"></div>
+      </div>
+      <p class="hint">روی هر روز بزن تا معامله‌هاش رو ببینی یا اضافه کنی · ستون Wk جمع هفته رو نشون می‌ده</p>
+    </section>
+
+    <!-- ================= آنالیز ================= -->
+    <section class="view" id="view-analytics">
+      <div class="sec-title">آنالیز عملکرد</div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <span class="card-title">منحنی سرمایه</span>
+          <span class="card-sub num" id="chartSub"></span>
+        </div>
+        <div class="chart-wrap" id="equityChart"></div>
+      </div>
+      <div class="sec-title">سلامت قوانین SV Funded 1K</div>
+      <div class="rules-box" id="rulesBox"></div>
+      <div class="sec-title">یادآوری قوانین لحظه‌ای</div>
+      <div class="card" id="remindersBox"></div>
+    </section>
+
+    <!-- ================= پلن ترید ================= -->
+    <section class="view" id="view-plan">
+      <div class="card plan-head">
+        <div class="plan-title-row">
+          <div class="plan-title">چک‌لیست پیش از ورود</div>
+          <div class="plan-count" id="planCount">۰ از ۶</div>
+        </div>
+        <div class="bar"><i id="planBar" style="width:0%"></i></div>
+        <button class="ghost-btn" id="planResetBtn" type="button">ریست برای معامله بعد</button>
+      </div>
+      <div class="checklist" id="checklistBox"></div>
+
+      <div class="sec-title">مرجع سریع ستاپ‌ها</div>
+      <details class="card strat-card">
+        <summary><span class="en">Pickle MTF EMA Pullback</span><span class="chev">▾</span></summary>
+        <div class="strat-body">
+          <ul>
+            <li><b>روند سه‌تایم‌فریم:</b> EMA20 نسبت به EMA50 در M5، M15 و H1 هم‌جهت (خرید: هر سه صعودی) و کلوز M15/H1 سمت درست EMA50.</li>
+            <li><b>ورود:</b> پولبک/تماس با EMA20 در همین جهت + کلوز ریجکتی (بدنه مخالف یا شدو ≥ ۰.۳۵ رنج) — بدون تعقیب کندل کشیده (فاصله از EMA20 ≤ ۱.۲×ATR).</li>
+            <li><b>استاپ:</b> پشت سویینگ پولبک (۳ کندل) + ۱×ATR؛ فاصله مجاز بین ۰.۸ تا ۴ ATR — اگر دورتر بود، معامله را رد کن.</li>
+            <li><b>اهداف:</b> TP1 روی ۱.۵R (بستن ۵۰٪) ← TP2 روی ۲.۵R؛ استاپ به بریک‌ایون در ۱R یا پس از TP1.</li>
+            <li><b>خروج زمانی:</b> بستن اجباری پوزیشن در پایان روز ایران (۰۰:۰۰ تهران).</li>
+            <li><b>نماد پیش‌فرض:</b> XAUUSDm روی چارت M5.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="card strat-card">
+        <summary><span class="en">Farogh Sweep &amp; Double Break v1.30</span><span class="chev">▾</span></summary>
+        <div class="strat-body">
+          <ul>
+            <li><b>سطح کلیدی:</b> سقف یا کف یک‌ساعته.</li>
+            <li><b>توالی:</b> سویپ سطح ۱ ساعته ← ریورسال ← چاک (CHoCH) ← شکست مخالف ← شکست دوم = نقطه ورود (تأیید با کلوز کندل).</li>
+            <li><b>تایم‌فریم ورود:</b> M1 — یا چاک ۵ دقیقه یا بسته‌شدن کامل FVGهای مخالف.</li>
+            <li><b>استاپ:</b> پشت سویپ؛ فقط اگر فاصله از ۶×ATR5 بیشتر بود، پشت شکست دوم.</li>
+            <li><b>هدف و خروج:</b> R:R پیش‌فرض ۱:۱.۵ + خروج زمانی در ۰۰:۰۰ تهران.</li>
+            <li><b>سشن‌ها (به وقت ایران):</b> لندن ۱۲:۳۰–۱۵:۰۰ و نیویورک ۱۷:۳۰–۲۱:۰۰؛ ۱۰ دقیقه اول بعد اوپن بدون ترید (اختیاری).</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= روان‌شناسی ================= -->
+    <section class="view" id="view-psych">
+      <div class="card psych-form">
+        <div class="plan-title">روان‌شناسی معامله</div>
+        <div>
+          <label class="field-label" for="psychDate">تاریخ</label>
+          <div class="date-row">
+            <input class="input" type="date" id="psychDate">
+            <button class="ghost-btn small" id="psychTodayBtn" type="button">امروز</button>
+          </div>
+          <div class="jal-line" id="psychJal"></div>
+        </div>
+        <div>
+          <div class="field-label">حال‌وهوا</div>
+          <div class="pill-row" id="moodRow"></div>
+        </div>
+        <div>
+          <div class="field-label">انضباط (۱ تا ۵)</div>
+          <div class="pill-row score-row" id="discRow"></div>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" id="noMartingale">
+          <span class="chk"></span>
+          بدون مارتینگل ماندم
+        </label>
+        <div>
+          <label class="field-label" for="psychNote">درس امروز / یادداشت</label>
+          <textarea class="input" id="psychNote" rows="3" placeholder="امروز چه چیزی یاد گرفتم؟ چه چیزهایی رو باید بهتر انجام بدم؟"></textarea>
+        </div>
+        <button class="gold-btn" id="psychSaveBtn" type="button">ذخیره روز</button>
+      </div>
+
+      <div class="sec-title">تفکیک حال‌وهوا</div>
+      <div class="card table-card"><table id="moodTable"></table></div>
+
+      <div class="sec-title">یادداشت‌های اخیر</div>
+      <div class="note-list" id="psychNotes"></div>
+    </section>
+
+    <!-- ================= تنظیمات ================= -->
+    <section class="view" id="view-settings">
+      <div class="sec-title">تنظیمات حساب SV Funded 1K</div>
+      <div class="card set-form">
+        <div class="set-row"><label for="sInitial">بالانس اولیه ($)</label><input class="input num-in" type="number" step="any" inputmode="decimal" id="sInitial"></div>
+        <div class="set-row"><label for="sDaily">حد ضرر روزانه (%)</label><input class="input num-in" type="number" step="any" inputmode="decimal" id="sDaily"></div>
+        <div class="set-row"><label for="sDD">دراودان تریلینگ (%)</label><input class="input num-in" type="number" step="any" inputmode="decimal" id="sDD"></div>
+        <div class="set-row"><label for="sDays">حداقل روز معاملاتی</label><input class="input num-in" type="number" step="1" inputmode="numeric" id="sDays"></div>
+        <div class="set-row"><label for="sCons">قانون ثبات (%)</label><input class="input num-in" type="number" step="any" inputmode="decimal" id="sCons"></div>
+        <div class="set-row"><label for="sStart">تاریخ شروع حساب</label><input class="input num-in" type="date" id="sStart"></div>
+        <button class="gold-btn" id="saveSettingsBtn" type="button">ذخیره تنظیمات</button>
+      </div>
+
+      <div class="sec-title">پشتیبان‌گیری</div>
+      <div class="card">
+        <div class="btn-row">
+          <button class="ghost-btn" id="exportBtn" type="button">خروجی JSON</button>
+          <label class="ghost-btn file-label">ورود JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+        </div>
+        <div class="import-preview" id="importPreview"></div>
+      </div>
+
+      <div class="sec-title">ریست امن</div>
+      <div class="card danger-card">
+        <p class="muted">همه معاملات، یادداشت‌های روان‌شناسی، چک‌لیست و تنظیمات پاک می‌شن. قبلش از بخش پشتیبان‌گیری خروجی JSON بگیر.</p>
+        <button class="danger-btn" id="resetBtn" type="button">پاک کردن همه داده‌ها</button>
+      </div>
+
+      <div class="sec-title">ساختار داده معامله</div>
+      <div class="card schema-card">
+        <div class="card-title">kf_trades_YYYY-MM-DD</div>
+        <pre class="schema" id="schemaBlock">[
+  {
+    "id": "t-1735500000000",
+    "symbol": "XAUUSDm",
+    "dir": "BUY",
+    "lot": 0.01,
+    "entry": 2610.5,
+    "sl": 2605,
+    "tp": 2620,
+    "pnl": 12.5,
+    "r": 1.5,
+    "setup": "MTF EMA Pullback",
+    "emotion": "آرام",
+    "slFirst": true,
+    "note": "",
+    "createdAt": "2026-12-29T14:30:00.000Z"
+  }
+]</pre>
+        <p class="muted mt8">فقط <b>pnl</b> اجباری است (به دلار). کلید = تاریخ میلادی روز معامله. بقیه فیلدها اختیاری‌اند و مقدار پیش‌فرض می‌گیرند.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="ناوبری">
+    <button class="tab active" type="button" data-tab="journal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+      <span>ژورنال</span>
+    </button>
+    <button class="tab" type="button" data-tab="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>آنالیز</span>
+    </button>
+    <button class="tab" type="button" data-tab="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>پلن ترید</span>
+    </button>
+    <button class="tab" type="button" data-tab="psych">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/></svg>
+      <span>روان‌شناسی</span>
+    </button>
+    <button class="tab" type="button" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="جزئیات روز" hidden>
+  <div class="sheet-grab"></div>
+  <div id="sheetContent"></div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   ژورنال کمانگر — SV Funded 1K
+   Single-file, strictly offline trade journal.
+   localStorage keys (NEVER written on load — only when the user acts):
+     kf_settings            -> {initial, dailyLossPct, trailingDDPct, minDays, consistencyPct, startDate}
+     kf_trades_YYYY-MM-DD   -> JSON array of trade objects (schema in Settings tab)
+     kf_psych_YYYY-MM-DD    -> {mood, discipline, noMartingale, note, updatedAt}
+     kf_checklist           -> {itemId: true, ...}
+   ===================================================================== */
+
+/* ---------- tiny helpers ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var FA_D = '۰۱۲۳۴۵۶۷۸۹';
+function fa(n){ return String(n).replace(/[0-9]/g, function(c){ return FA_D[+c]; }); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseYmd(s){
+  var p = String(s||'').split('-').map(Number);
+  if(p.length!==3 || !p[0] || !p[1] || !p[2]) return new Date();
+  return new Date(p[0], p[1]-1, p[2]);
+}
+function isYmd(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')); }
+function todayKey(){ return ymd(new Date()); }
+function isNum(v){ return v !== null && v !== '' && typeof v !== 'boolean' && isFinite(Number(v)); }
+function numOr(v, d){ return isNum(v) ? Number(v) : d; }
+function numOrNull(v){ return isNum(v) ? Number(v) : null; }
+
+/* money: "+$12.50" / "-$5.00" / "$1,000.00" (Latin tabular digits) */
+function money(v, signed){
+  var n = Number(v)||0, neg = n < 0, abs = Math.abs(n);
+  var s = '$' + abs.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+  if(neg) return '-' + s;
+  return (signed && n > 0 ? '+' : '') + s;
+}
+function pctFmt(v, signed, dec){
+  var n = Number(v)||0, d = (dec === undefined ? 2 : dec);
+  var a = Math.abs(n).toFixed(d);
+  if(n < 0) return '-' + a + '%';
+  return (signed && n > 0 ? '+' : '') + a + '%';
+}
+function priceFmt(v){
+  if(!isNum(v)) return '';
+  return Number(v).toLocaleString('en-US',{maximumFractionDigits:5});
+}
+/* compact money for narrow calendar cells: full under 1000, k-suffix above */
+function moneyCell(v){
+  var n = Number(v)||0, abs = Math.abs(n), sgn = n < 0 ? '-' : (n > 0 ? '+' : '');
+  if(abs >= 10000) return sgn + '$' + (abs/1000).toFixed(1) + 'k';
+  if(abs >= 1000) return sgn + '$' + (abs/1000).toFixed(2) + 'k';
+  return money(n, true);
+}
+
+/* ---------- storage ---------- */
+var memStore = {};
+var LS = {
+  get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return (k in memStore) ? memStore[k] : null; } },
+  set: function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ memStore[k] = v; } },
+  remove: function(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } },
+  keys: function(){ try{ return Object.keys(localStorage); }catch(e){ return Object.keys(memStore); } }
+};
+
+var TR_PREFIX = 'kf_trades_';
+var PS_PREFIX = 'kf_psych_';
+var SET_KEY = 'kf_settings';
+var CHK_KEY = 'kf_checklist';
+
+var DEFAULT_SETTINGS = { initial:1000, dailyLossPct:4, trailingDDPct:8, minDays:10, consistencyPct:40, startDate:'2026-12-29' };
+function getSettings(){
+  var raw = LS.get(SET_KEY), o = null;
+  if(raw){ try{ o = JSON.parse(raw); }catch(e){ o = null; } }
+  var s = {
+    initial: DEFAULT_SETTINGS.initial,
+    dailyLossPct: DEFAULT_SETTINGS.dailyLossPct,
+    trailingDDPct: DEFAULT_SETTINGS.trailingDDPct,
+    minDays: DEFAULT_SETTINGS.minDays,
+    consistencyPct: DEFAULT_SETTINGS.consistencyPct,
+    startDate: DEFAULT_SETTINGS.startDate
+  };
+  if(o && typeof o === 'object'){
+    if(isNum(o.initial) && Number(o.initial) > 0) s.initial = Number(o.initial);
+    if(isNum(o.dailyLossPct) && Number(o.dailyLossPct) > 0) s.dailyLossPct = Number(o.dailyLossPct);
+    if(isNum(o.trailingDDPct) && Number(o.trailingDDPct) > 0) s.trailingDDPct = Number(o.trailingDDPct);
+    if(isNum(o.minDays) && Number(o.minDays) > 0) s.minDays = Math.round(Number(o.minDays));
+    if(isNum(o.consistencyPct) && Number(o.consistencyPct) > 0) s.consistencyPct = Number(o.consistencyPct);
+    if(isYmd(o.startDate)) s.startDate = o.startDate;
+  }
+  return s;
+}
+
+/* ---------- Jalali (jalaali-js algorithm, offline) ---------- */
+var JAL_BREAKS = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+function div(a,b){ return ~~(a/b); }
+function mod(a,b){ return a - ~~(a/b)*b; }
+function jalCal(jy){
+  var bl = JAL_BREAKS.length, gy = jy + 621, leapJ = -14, jp = JAL_BREAKS[0], jm, jump = 0, leap, leapG, march, n, i;
+  for(i = 1; i < bl; i += 1){
+    jm = JAL_BREAKS[i]; jump = jm - jp;
+    if(jy < jm) break;
+    leapJ = leapJ + div(jump,33)*8 + div(mod(jump,33),4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n,33)*8 + div(mod(n,33)+3,4);
+  if(mod(jump,33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = div(gy,4) - div((div(gy,100)+1)*3,4) - 150;
+  march = 20 + leapJ - leapG;
+  if(jump - n < 6) n = n - jump + div(jump+4,33)*33;
+  leap = mod(mod(n+1,33)-1,4);
+  if(leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+function g2d(gy, gm, gd){
+  var d = div((gy + div(gm-8,6) + 100100)*1461, 4) + div(153*mod(gm+9,12)+2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm-8,6), 100)*3, 4) + 752;
+  return d;
+}
+function d2g(jdn){
+  var j = 4*jdn + 139361631;
+  j = j + div(div(4*jdn + 183187720, 146097)*3, 4)*4 - 3908;
+  var i = div(mod(j,1461), 4)*5 + 308;
+  var gd = div(mod(i,153), 5) + 1;
+  var gm = mod(div(i,153), 12) + 1;
+  var gy = div(j,1461) - 100100 + div(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+function d2j(jdn){
+  var gy = d2g(jdn).gy, jy = gy - 621, r = jalCal(jy), jdn1f = g2d(gy, 3, r.march), jd, jm, k;
+  k = jdn - jdn1f;
+  if(k >= 0){
+    if(k <= 185){ jm = 1 + div(k,31); jd = mod(k,31) + 1; return { jy: jy, jm: jm, jd: jd }; }
+    else { k -= 186; }
+  } else {
+    jy -= 1;
+    k += 179;
+    if(r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k,30); jd = mod(k,30) + 1;
+  return { jy: jy, jm: jm, jd: jd };
+}
+function toJalaali(gy, gm, gd){ return d2j(g2d(gy, gm, gd)); }
+function j2d(jy, jm, jd){
+  var r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm-1)*31 - div(jm,7)*(jm-7) + jd - 1;
+}
+function toGregorian(jy, jm, jd){ return d2g(j2d(jy, jm, jd)); }
+
+var JM = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var GM_FA = ['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+var EN_M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var W_FA = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+
+function jalOfKey(key){ var d = parseYmd(key); return toJalaali(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+function jalDateLabel(key){ var j = jalOfKey(key); return fa(j.jd) + ' ' + JM[j.jm-1] + ' ' + fa(j.jy); }
+function jalDayMonth(key){ var j = jalOfKey(key); return fa(j.jd) + ' ' + JM[j.jm-1]; }
+function jalShort(key){ var j = jalOfKey(key); return fa(j.jy) + '/' + fa(j.jm) + '/' + fa(j.jd); }
+function weekdayFa(key){ return W_FA[parseYmd(key).getDay()]; }
+function gregFaDate(key){
+  var d = parseYmd(key);
+  return weekdayFa(key) + ' ' + fa(d.getDate()) + ' ' + GM_FA[d.getMonth()] + ' ' + fa(d.getFullYear());
+}
+function todayDualLabel(){
+  var d = new Date();
+  return W_FA[d.getDay()] + ' ' + fa(d.getDate()) + ' ' + GM_FA[d.getMonth()] + ' ' + fa(d.getFullYear()) + ' · ' + jalDateLabel(ymd(d));
+}
+
+/* ---------- trades model ---------- */
+var SYMBOLS = ['XAUUSDm','US30m','USTECm','EURUSD'];
+var SETUPS = ['MTF EMA Pullback','Sweep + Double Break','POI Reversal','Manual'];
+var EMOTIONS = ['آرام','متمرکز','عجول','انتقامی'];
+var MOODS = ['آرام','متمرکز','خسته','عجول','تیلت/انتقامی'];
+
+function normalizeTrade(t){
+  var o = (t && typeof t === 'object') ? t : {};
+  var pnl = Number(o.pnl);
+  var dir = String(o.dir || '').toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
+  return {
+    id: (o.id != null && String(o.id) !== '') ? String(o.id) : ('t-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7)),
+    symbol: (o.symbol != null && String(o.symbol) !== '') ? String(o.symbol) : 'XAUUSDm',
+    dir: dir,
+    lot: numOr(o.lot, 0.01),
+    entry: numOrNull(o.entry),
+    sl: numOrNull(o.sl),
+    tp: numOrNull(o.tp),
+    pnl: isFinite(pnl) ? pnl : 0,
+    r: numOrNull(o.r),
+    setup: (o.setup != null && String(o.setup) !== '') ? String(o.setup) : 'Manual',
+    emotion: (o.emotion != null && String(o.emotion) !== '') ? String(o.emotion) : 'آرام',
+    slFirst: o.slFirst === undefined ? true : !!o.slFirst,
+    note: (typeof o.note === 'string') ? o.note : '',
+    createdAt: (typeof o.createdAt === 'string') ? o.createdAt : ''
+  };
+}
+
+function loadTradesMap(){
+  var map = {};
+  LS.keys().forEach(function(k){
+    if(k.indexOf(TR_PREFIX) === 0){
+      var dk = k.slice(TR_PREFIX.length);
+      if(isYmd(dk)){
+        try{
+          var arr = JSON.parse(LS.get(k));
+          if(Array.isArray(arr)) map[dk] = arr.map(normalizeTrade);
+        }catch(e){}
+      }
+    }
+  });
+  return map;
+}
+function sortedDates(map){
+  return Object.keys(map).filter(function(k){ return map[k] && map[k].length; }).sort();
+}
+function dayPnlOf(map, dk){
+  var arr = map[dk] || [];
+  return arr.reduce(function(s,t){ return s + t.pnl; }, 0);
+}
+function dayStartBalance(map, dk, initial){
+  var s = initial;
+  var dates = sortedDates(map);
+  for(var i = 0; i < dates.length; i++){
+    if(dates[i] < dk) s += dayPnlOf(map, dates[i]);
+    else break;
+  }
+  return s;
+}
+
+function loadPsych(dk){
+  var raw = LS.get(PS_PREFIX + dk);
+  if(!raw) return null;
+  try{ var o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+}
+function loadAllPsych(){
+  var out = {};
+  LS.keys().forEach(function(k){
+    if(k.indexOf(PS_PREFIX) === 0){
+      var dk = k.slice(PS_PREFIX.length);
+      if(isYmd(dk)){
+        try{ var o = JSON.parse(LS.get(k)); if(o && typeof o === 'object') out[dk] = o; }catch(e){}
+      }
+    }
+  });
+  return out;
+}
+function loadChecklist(){
+  var raw = LS.get(CHK_KEY);
+  if(!raw) return {};
+  try{ var o = JSON.parse(raw); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
+}
+
+/* ---------- analytics ---------- */
+function computeAnalytics(map, st){
+  var initial = Number(st.initial) || 1000;
+  var dates = sortedDates(map);
+  var trades = [];
+  dates.forEach(function(k){ map[k].forEach(function(t){ trades.push({ t: t, d: k }); }); });
+  var grossWin = 0, grossLoss = 0, wins = 0, losses = 0, net = 0;
+  var dayPnls = {};
+  dates.forEach(function(k){ dayPnls[k] = dayPnlOf(map, k); });
+  trades.forEach(function(o){
+    var p = o.t.pnl;
+    net += p;
+    if(p > 0){ wins++; grossWin += p; }
+    else if(p < 0){ losses++; grossLoss += p; }
+  });
+  var bal = initial, peak = initial, maxDD = 0, maxDDFrom = null, maxDDTo = null, curPeakDate = null;
+  var series = [{ bal: initial, d: null }];
+  trades.forEach(function(o){
+    bal += o.t.pnl;
+    if(bal > peak){ peak = bal; curPeakDate = o.d; }
+    if(peak - bal > maxDD){ maxDD = peak - bal; maxDDFrom = curPeakDate; maxDDTo = o.d; }
+    series.push({ bal: bal, d: o.d });
+  });
+  var bestDay = 0, bestDayDate = null;
+  dates.forEach(function(k){ if(dayPnls[k] > bestDay){ bestDay = dayPnls[k]; bestDayDate = k; } });
+  var activeDays = dates.length;
+  var tk = todayKey();
+  var todayNet = dayPnls[tk] || 0;
+  var dailyLimit = initial * (Number(st.dailyLossPct) || 4) / 100;
+  var dailyUsed = Math.max(0, -todayNet);
+  var ddLimit = initial * (Number(st.trailingDDPct) || 8) / 100;
+  var ddUsed = Math.max(0, peak - bal);
+  var consLimit = Number(st.consistencyPct) || 40;
+  var consShare = null, consNeeded = 0;
+  if(net > 0 && bestDay > 0){
+    consShare = bestDay / net * 100;
+    if(consShare > consLimit) consNeeded = bestDay / (consLimit / 100) - net;
+  }
+  var startKey = isYmd(st.startDate) ? st.startDate : DEFAULT_SETTINGS.startDate;
+  var elapsed = Math.max(0, Math.round((parseYmd(tk) - parseYmd(startKey)) / 86400000));
+  var dayNo = elapsed + 1;
+  var winRate = (wins + losses) > 0 ? wins / (wins + losses) * 100 : null;
+  var pf = null;
+  if(grossLoss < 0) pf = grossWin / Math.abs(grossLoss);
+  else if(grossWin > 0) pf = Infinity;
+  var avgWin = wins > 0 ? grossWin / wins : null;
+  var avgLoss = losses > 0 ? grossLoss / losses : null;
+  return {
+    initial: initial, dates: dates, trades: trades, net: net,
+    wins: wins, losses: losses, grossWin: grossWin, grossLoss: grossLoss,
+    balance: bal, peak: peak, maxDD: maxDD, maxDDFrom: maxDDFrom, maxDDTo: maxDDTo,
+    series: series, dayPnls: dayPnls, bestDay: bestDay, bestDayDate: bestDayDate,
+    activeDays: activeDays, todayNet: todayNet, todayKey: tk,
+    dailyLimit: dailyLimit, dailyUsed: dailyUsed,
+    ddLimit: ddLimit, ddUsed: ddUsed,
+    consLimit: consLimit, consShare: consShare, consNeeded: consNeeded,
+    startKey: startKey, dayNo: dayNo,
+    winRate: winRate, pf: pf, avgWin: avgWin, avgLoss: avgLoss
+  };
+}
+
+/* =====================================================================
+   RENDER — JOURNAL
+   ===================================================================== */
+var now0 = new Date();
+var viewY = now0.getFullYear();
+var viewM = now0.getMonth();
+
+function renderBalanceCard(a, st){
+  var initial = a.initial, net = a.net, bal = a.balance;
+  var retPct = initial > 0 ? net / initial * 100 : 0;
+  var cls = net > 0 ? 'up' : (net < 0 ? 'dn' : '');
+  var balCls = net > 0 ? 'up' : (net < 0 ? 'dn' : '');
+  var n = a.trades.length;
+  var dailyRemain = Math.max(0, a.dailyLimit - a.dailyUsed);
+  var dailyCls = (a.dailyLimit > 0 && a.dailyUsed >= a.dailyLimit) ? 'bad'
+               : (a.dailyLimit > 0 && a.dailyUsed >= a.dailyLimit * 0.9) ? 'bad'
+               : 'ok';
+  var ddRemain = Math.max(0, a.ddLimit - a.ddUsed);
+  var ddCls = (a.ddLimit > 0 && a.ddUsed >= a.ddLimit) ? 'bad'
+            : (a.ddLimit > 0 && a.ddUsed >= a.ddLimit * 0.9) ? 'warn' : 'ok';
+  var daysCls = a.activeDays >= st.minDays ? 'ok' : '';
+  var consCls = 'ok', consTxt = '—';
+  if(a.consShare != null){
+    consCls = a.consShare <= a.consLimit ? 'ok' : 'bad';
+    consTxt = pctFmt(a.consShare, false, 0);
+  }
+
+  $('balanceCard').innerHTML =
+    '<div class="bc-head">' +
+      '<div>' +
+        '<div class="bc-label"><span class="live-dot"></span>بالانس حساب</div>' +
+        '<div class="bc-date">' + esc(todayDualLabel()) + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="bc-value num ' + balCls + '">' + money(bal) + '</div>' +
+        '<div class="bc-return num ' + cls + '">' + money(net, true) + ' · ' + pctFmt(retPct, true) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="bc-stats">' +
+      '<div class="bc-stat"><span>سرمایه اولیه</span><b class="num">' + money(initial) + '</b></div>' +
+      '<div class="bc-stat"><span>سود/زیان کل</span><b class="num ' + cls + '">' + money(net, true) + '</b><em class="num ' + cls + '">' + pctFmt(retPct, true) + '</em></div>' +
+      '<div class="bc-stat"><span>تعداد معاملات</span><b>' + fa(n) + '</b></div>' +
+    '</div>' +
+    '<div class="rule-strip">' +
+      '<div class="rs-chip ' + dailyCls + '" title="ضرر روزانه باقی‌مانده"><span>ضرر روزانه</span><b class="num">' + money(dailyRemain) + '</b></div>' +
+      '<div class="rs-chip ' + ddCls + '" title="فاصله تا خط قرمز دراودان تریلینگ"><span>دراودان</span><b class="num">' + money(ddRemain) + '</b></div>' +
+      '<div class="rs-chip ' + daysCls + '" title="روزهای معاملاتی"><span>روز معاملاتی</span><b>' + fa(a.activeDays) + '/' + fa(st.minDays) + '</b></div>' +
+      '<div class="rs-chip ' + consCls + '" title="قانون ثبات (سهم بهترین روز از کل سود)"><span>ثبات</span><b class="num">' + consTxt + '</b></div>' +
+    '</div>';
+}
+
+function renderMonthHeader(){
+  var first = new Date(viewY, viewM, 1);
+  var last = new Date(viewY, viewM+1, 0);
+  $('mGreg').textContent = EN_M[viewM] + ' ' + viewY;
+  var j1 = toJalaali(first.getFullYear(), first.getMonth()+1, first.getDate());
+  var j2 = toJalaali(last.getFullYear(), last.getMonth()+1, last.getDate());
+  var jl;
+  if(j1.jy !== j2.jy) jl = JM[j1.jm-1] + ' ' + fa(j1.jy) + ' – ' + JM[j2.jm-1] + ' ' + fa(j2.jy);
+  else if(j1.jm !== j2.jm) jl = JM[j1.jm-1] + '–' + JM[j2.jm-1] + ' ' + fa(j1.jy);
+  else jl = JM[j1.jm-1] + ' ' + fa(j1.jy);
+  $('mJal').textContent = jl;
+  var now = new Date();
+  var isCur = (viewY === now.getFullYear() && viewM === now.getMonth());
+  $('todayChip').style.visibility = isCur ? 'hidden' : 'visible';
+}
+
+function renderCalendar(map, st){
+  var initial = Number(st.initial) || 1000;
+  var first = new Date(viewY, viewM, 1);
+  var startDow = first.getDay(); // 0 = Sunday
+  var daysInMonth = new Date(viewY, viewM+1, 0).getDate();
+  var rows = Math.ceil((startDow + daysInMonth) / 7);
+  var today = todayKey();
+  var html = '';
+  for(var r = 0; r < rows; r++){
+    var rowDates = [], cells = '', wPnl = 0, wCnt = 0;
+    for(var c = 0; c < 7; c++){
+      var dt = new Date(viewY, viewM, 1 - startDow + r*7 + c);
+      var dk = ymd(dt);
+      rowDates.push(dk);
+      var tr = map[dk] || [];
+      var cnt = tr.length;
+      var pnl = 0;
+      for(var i = 0; i < cnt; i++) pnl += tr[i].pnl;
+      wPnl += pnl; wCnt += cnt;
+      var startBal = dayStartBalance(map, dk, initial);
+      var p = startBal > 0 ? pnl / startBal * 100 : 0;
+      var inM = dt.getMonth() === viewM;
+      var isToday = dk === today;
+      var cls = 'day';
+      if(!inM) cls += ' out';
+      if(pnl > 0) cls += ' win'; else if(pnl < 0) cls += ' loss';
+      if(isToday) cls += ' today';
+      var sign = pnl > 0 ? 'up' : (pnl < 0 ? 'dn' : 'mut');
+      cells += '<button type="button" class="' + cls + '" data-day="' + dk + '" aria-label="' + dk + '">' +
+        '<span class="d-top"><span class="d-greg">' + dt.getDate() + '</span>' + (isToday ? '<span class="today-dot"></span>' : '') + '</span>' +
+        '<span class="d-jal">' + jalDayMonth(dk) + '</span>' +
+        (cnt
+          ? '<span class="d-pnl num ' + sign + '">' + moneyCell(pnl) + '</span>' +
+            '<span class="d-pct num ' + sign + '">' + pctFmt(p, true) + '</span>' +
+            '<span class="d-cnt">' + fa(cnt) + ' معامله</span>'
+          : '<span class="d-dash">—</span>') +
+      '</button>';
+    }
+    var wStartBal = dayStartBalance(map, rowDates[0], initial);
+    var wPct = wStartBal > 0 ? wPnl / wStartBal * 100 : 0;
+    var wSign = wPnl > 0 ? 'up' : (wPnl < 0 ? 'dn' : 'mut');
+    var wk = '<div class="wk' + (wPnl > 0 ? ' win' : (wPnl < 0 ? ' loss' : '')) + '">' +
+      '<span class="wk-l">هفته ' + fa(r+1) + '</span>' +
+      '<span class="wk-p num ' + wSign + '">' + moneyCell(wPnl) + '</span>' +
+      '<span class="wk-pct num ' + wSign + '">' + pctFmt(wPct, wPnl !== 0) + '</span>' +
+      '<span class="wk-c">' + fa(wCnt) + ' معامله</span>' +
+    '</div>';
+    html += '<div class="cal-row">' + cells + wk + '</div>';
+  }
+  $('calBody').innerHTML = html;
+}
+
+function renderJournal(){
+  var map = loadTradesMap();
+  var st = getSettings();
+  var a = computeAnalytics(map, st);
+  renderBalanceCard(a, st);
+  renderMonthHeader();
+  renderCalendar(map, st);
+}
+
+/* =====================================================================
+   RENDER — ANALYTICS
+   ===================================================================== */
+function buildEquitySvg(series, initial){
+  var W = 620, H = 230, L = 54, R = 16, T = 16, B = 26;
+  var ptsSeries = series.slice();
+  if(ptsSeries.length < 2) ptsSeries.push({ bal: ptsSeries[0].bal, d: ptsSeries[0].d });
+  var vals = ptsSeries.map(function(p){ return p.bal; });
+  var lo = Math.min.apply(null, vals.concat([initial]));
+  var hi = Math.max.apply(null, vals.concat([initial]));
+  var span = Math.max(hi - lo, initial * 0.02, 1);
+  lo -= span * 0.16; hi += span * 0.16;
+  if(lo < 0) lo = 0;
+  var plotW = W - L - R, plotH = H - T - B;
+  var n = ptsSeries.length;
+  function xAt(i){ return L + (n > 1 ? plotW * i / (n - 1) : plotW); }
+  function yAt(v){ return T + plotH * (1 - (v - lo) / (hi - lo)); }
+
+  var grid = '';
+  var gl = 4;
+  for(var k = 0; k <= gl; k++){
+    var v = lo + (hi - lo) * k / gl;
+    var gy = yAt(v);
+    grid += '<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W-R) + '" y2="' + gy.toFixed(1) + '" stroke="#232A38" stroke-width="1"' + (k === 0 ? '' : ' stroke-dasharray="3 5"') + '/>';
+    grid += '<text x="' + (L-8) + '" y="' + (gy+3.5).toFixed(1) + '" text-anchor="end" class="chart-label">' + '$' + Math.round(v).toLocaleString('en-US') + '</text>';
+  }
+  var yi = yAt(initial);
+  var initLine = '<line x1="' + L + '" y1="' + yi.toFixed(1) + '" x2="' + (W-R) + '" y2="' + yi.toFixed(1) + '" stroke="#E8B84B" stroke-opacity=".5" stroke-width="1" stroke-dasharray="2 4"/>';
+
+  var last = ptsSeries[n-1].bal;
+  var stroke = last > initial ? '#1DC279' : (last < initial ? '#E55353' : '#E8B84B');
+  var pathPts = [];
+  for(var i = 0; i < n; i++) pathPts.push(xAt(i).toFixed(1) + ',' + yAt(ptsSeries[i].bal).toFixed(1));
+  var linePath = 'M' + pathPts.join(' L');
+  var baseY = (H - B).toFixed(1);
+  var areaPath = linePath + ' L ' + xAt(n-1).toFixed(1) + ',' + baseY + ' L ' + xAt(0).toFixed(1) + ',' + baseY + ' Z';
+
+  var dots = '';
+  if(n <= 48){
+    for(var j = 1; j < n; j++){
+      dots += '<circle cx="' + xAt(j).toFixed(1) + '" cy="' + yAt(ptsSeries[j].bal).toFixed(1) + '" r="3" fill="' + stroke + '" stroke="#0D1118" stroke-width="1.5"/>';
+    }
+  } else {
+    dots += '<circle cx="' + xAt(n-1).toFixed(1) + '" cy="' + yAt(last).toFixed(1) + '" r="4" fill="' + stroke + '" stroke="#0D1118" stroke-width="2"/>';
+  }
+  dots += '<circle cx="' + xAt(n-1).toFixed(1) + '" cy="' + yAt(last).toFixed(1) + '" r="4" fill="' + stroke + '" stroke="#0D1118" stroke-width="2"/>';
+
+  var xLabels = '<text x="' + L + '" y="' + (H-7) + '" text-anchor="start" class="chart-label">' + 'شروع' + '</text>';
+  if(series.length > 1 && series[series.length-1].d){
+    xLabels += '<text x="' + (W-R) + '" y="' + (H-7) + '" text-anchor="end" class="chart-label">' + lastDateLabel(series) + '</text>';
+  }
+
+  var emptyMsg = '';
+  if(series.length <= 1){
+    emptyMsg = '<text x="' + ((L + W - R)/2) + '" y="' + (T + plotH/2 - 14) + '" text-anchor="middle" class="chart-empty">هنوز معامله‌ای ثبت نشده — منحنی از ' + money(initial) + ' شروع می‌شود</text>';
+  }
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="منحنی سرمایه">' +
+    '<defs>' +
+      '<linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + stroke + '" stop-opacity=".30"/>' +
+        '<stop offset="1" stop-color="' + stroke + '" stop-opacity="0"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    grid + initLine +
+    '<path d="' + areaPath + '" fill="url(#eqGrad)"/>' +
+    '<path d="' + linePath + '" fill="none" stroke="' + stroke + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ' + stroke + '66)"/>' +
+    dots + xLabels + emptyMsg +
+  '</svg>';
+}
+function lastDateLabel(series){
+  var d = series[series.length-1].d;
+  return d;
+}
+
+function ruleCardHtml(o){
+  return '<div class="rule-card ' + (o.status || 'ok') + '">' +
+    '<div class="rule-top"><div class="rule-name">' + o.name + '</div><div class="rule-val num">' + o.val + '</div></div>' +
+    '<div class="rule-bar"><i style="width:' + Math.max(0, Math.min(100, o.bar || 0)).toFixed(1) + '%"></i></div>' +
+    '<div class="rule-sub">' + o.sub + '</div>' +
+    (o.foot ? '<div class="rule-foot">' + o.foot + '</div>' : '') +
+  '</div>';
+}
+
+function renderAnalytics(){
+  var map = loadTradesMap();
+  var st = getSettings();
+  var a = computeAnalytics(map, st);
+
+  /* KPI grid */
+  var kpis = [
+    { label:'نرخ برد', val: a.winRate == null ? '—' : a.winRate.toFixed(1) + '%',
+      sub: fa(a.wins) + ' برد · ' + fa(a.losses) + ' باخت',
+      cls: (a.winRate != null && a.winRate >= 50) ? 'up' : (a.winRate != null && a.winRate < 40 ? 'dn' : '') },
+    { label:'پروفیت فاکتور', val: a.pf == null ? '—' : (a.pf === Infinity ? '∞' : a.pf.toFixed(2)),
+      sub:'سود ناخالص ÷ ضرر ناخالص',
+      cls: a.pf != null && a.pf >= 1.5 ? 'up' : (a.pf != null && a.pf < 1 ? 'dn' : '') },
+    { label:'سود خالص', val: money(a.net, true), sub: pctFmt(a.initial > 0 ? a.net / a.initial * 100 : 0, true),
+      cls: a.net > 0 ? 'up' : (a.net < 0 ? 'dn' : '') },
+    { label:'میانگین برد / باخت',
+      val: (a.avgWin != null ? money(a.avgWin, true) : '—') + ' / ' + (a.avgLoss != null ? money(a.avgLoss, true) : '—'),
+      sub:'به ازای هر معامله', cls:'', sm:true },
+    { label:'تعداد معاملات', val: fa(a.trades.length), sub:'کل معاملات ثبت‌شده', cls:'' },
+    { label:'روزهای فعال', val: fa(a.activeDays), sub:'از حداقل ' + fa(st.minDays) + ' روز معاملاتی',
+      cls: a.activeDays >= st.minDays ? 'up' : '' },
+    { label:'حداکثر افت سرمایه', val: money(a.maxDD), sub:'از اوج ' + money(a.peak),
+      cls: a.maxDD > 0 ? 'dn' : '' },
+    { label:'بهترین روز', val: a.bestDay > 0 ? money(a.bestDay, true) : '—',
+      sub: a.bestDayDate ? jalDateLabel(a.bestDayDate) : 'هنوز روز سوددهی نیست',
+      cls: a.bestDay > 0 ? 'up' : '' }
+  ];
+  $('kpiGrid').innerHTML = kpis.map(function(k){
+    return '<div class="kpi">' +
+      '<div class="kpi-label">' + k.label + '</div>' +
+      '<div class="kpi-val num ' + (k.sm ? 'sm ' : '') + k.cls + '">' + k.val + '</div>' +
+      '<div class="kpi-sub">' + k.sub + '</div>' +
+    '</div>';
+  }).join('');
+
+  /* equity chart */
+  $('equityChart').innerHTML = buildEquitySvg(a.series, a.initial);
+  $('chartSub').textContent = fa(a.trades.length) + ' معامله · اوج ' + money(a.peak);
+
+  /* SV Funded rule health */
+  var cards = [];
+
+  /* 1. daily loss 4% ($40) */
+  var dStatus = 'ok';
+  if(a.dailyLimit > 0 && a.dailyUsed >= a.dailyLimit) dStatus = 'bad';
+  else if(a.dailyLimit > 0 && a.dailyUsed >= a.dailyLimit * 0.9) dStatus = 'bad';
+  var dBar = a.dailyLimit > 0 ? a.dailyUsed / a.dailyLimit * 100 : 0;
+  var dRemain = Math.max(0, a.dailyLimit - a.dailyUsed);
+  var dSub;
+  if(a.todayNet < 0){
+    if(a.dailyUsed >= a.dailyLimit){
+      dSub = 'حد ضرر روزانه نقض شده! زیان امروز <b class="num dn">' + money(a.todayNet) + '</b> — امروز دیگه معامله نکن.';
+    } else if(a.dailyUsed >= a.dailyLimit * 0.9){
+      dSub = 'هشدار قرمز: <b class="num dn">' + pctFmt(dBar, false, 0) + '</b> از حد روزانه مصرف شده — فقط <b class="num">' + money(dRemain) + '</b> جا داری!';
+    } else {
+      dSub = 'زیان امروز <b class="num dn">' + money(a.todayNet) + '</b> · باقی‌مانده <b class="num">' + money(dRemain) + '</b> (' + pctFmt(dBar, false, 0) + ' حد مصرف شده)';
+    }
+  } else if(a.todayNet > 0){
+    dSub = 'امروز سود <b class="num up">' + money(a.todayNet, true) + '</b> · حد ضرر روزانه دست‌نخورده: <b class="num">' + money(a.dailyLimit) + '</b>';
+  } else {
+    dSub = 'امروز هنوز ضرری نداشتی · حد مجاز ضرر روزانه: <b class="num">' + money(a.dailyLimit) + '</b>';
+  }
+  cards.push({
+    status: dStatus, name: 'ضرر روزانه (Daily Loss)',
+    val: pctFmt(a.dailyLimit / a.initial * 100, false, 0) + ' · ' + money(a.dailyLimit),
+    bar: dBar, sub: dSub,
+    foot: 'ریست روزانه: ۰۰:۳۰ بامداد تهران (۲۱:۰۰ UTC) · هشدار قرمز از ۹۰٪ حد (' + money(a.dailyLimit * 0.9) + ')'
+  });
+
+  /* 2. trailing drawdown 8% ($80) from peak */
+  var ddStatus = 'ok';
+  if(a.ddLimit > 0 && a.ddUsed >= a.ddLimit) ddStatus = 'bad';
+  else if(a.ddLimit > 0 && a.ddUsed >= a.ddLimit * 0.9) ddStatus = 'warn';
+  var ddBar = a.ddLimit > 0 ? a.ddUsed / a.ddLimit * 100 : 0;
+  var ddSub;
+  if(a.ddUsed <= 0){
+    ddSub = 'روی اوج بالانس (' + money(a.peak) + ') هستی — دراودانی نداری · خط قرمز فعلی: <b class="num">' + money(a.peak - a.ddLimit) + '</b>';
+  } else {
+    ddSub = 'اوج بالانس <span class="num">' + money(a.peak) + '</span> · افت فعلی <b class="num dn">-' + money(a.ddUsed) + '</b> · فاصله تا خط قرمز <b class="num">' + money(Math.max(0, a.ddLimit - a.ddUsed)) + '</b>';
+    if(a.ddUsed >= a.ddLimit) ddSub = 'خط قرمز دراودان رد شده! افت از اوج <b class="num dn">' + money(a.ddUsed) + '</b> از حد ' + money(a.ddLimit) + ' بیشتر است.';
+  }
+  cards.push({
+    status: ddStatus, name: 'دراودان تریلینگ (Trailing DD)',
+    val: pctFmt(a.ddLimit / a.initial * 100, false, 0) + ' · ' + money(a.ddLimit),
+    bar: ddBar, sub: ddSub,
+    foot: 'از بالاترین اوج بالانس محاسبه می‌شود؛ خط قرمز با هر اوج جدید بالا می‌آید.'
+  });
+
+  /* 3. min trading days 10 */
+  var daysBar = st.minDays > 0 ? a.activeDays / st.minDays * 100 : 0;
+  var remDays = Math.max(0, st.minDays - a.activeDays);
+  cards.push({
+    status: remDays === 0 ? 'ok' : 'warn', name: 'حداقل روز معاملاتی',
+    val: fa(a.activeDays) + ' از ' + fa(st.minDays) + ' روز',
+    bar: Math.min(100, daysBar),
+    sub: remDays > 0
+      ? 'برای پاس شدن شرط، <b>' + fa(remDays) + ' روز معاملاتی دیگر</b> لازم است (روز = روزی که حداقل یک معامله ثبت شود).'
+      : 'حداقل ' + fa(st.minDays) + ' روز کامل شد ✓'
+  });
+
+  /* 4. consistency 40% */
+  var cStatus = 'wait', cBar = 0, cVal = 'حداکثر ' + fa(a.consLimit) + '٪ در یک روز', cSub;
+  if(a.consShare == null){
+    cSub = 'وقتی سود خالص مثبت شد، سهم بهترین روز از کل سود اینجا محاسبه می‌شود.';
+  } else {
+    cBar = Math.min(100, a.consShare);
+    if(a.consShare <= a.consLimit){
+      cStatus = 'ok';
+      cSub = 'سهم بهترین روز <b class="num">' + pctFmt(a.consShare, false, 1) + '</b> از کل سود — زیر سقف ' + fa(a.consLimit) + '٪ ✓';
+    } else {
+      cStatus = 'bad';
+      cSub = 'سهم بهترین روز <b class="num">' + pctFmt(a.consShare, false, 1) + '</b> از کل سود — بالای ' + fa(a.consLimit) + '٪! برای اصلاح باید حدود <b class="num">' + money(a.consNeeded) + '</b> سود بیشتر در روزهای دیگر بسازی.';
+    }
+    if(a.bestDayDate) cSub += ' (بهترین روز: ' + jalDateLabel(a.bestDayDate) + ' · <span class="num">' + money(a.bestDay, true) + '</span>)';
+  }
+  cards.push({ status: cStatus, name: 'قانون ثبات (Consistency ' + fa(a.consLimit) + '٪)', val: cVal, bar: cBar, sub: cSub,
+    foot: 'سهم بهترین روز سودده از کل سود خالص نباید از ' + fa(a.consLimit) + '٪ بیشتر باشد.' });
+
+  /* 5. first withdrawal day 30 */
+  var wdBar = Math.min(100, a.dayNo / 30 * 100);
+  var wdStatus = a.dayNo >= 30 ? 'ok' : 'warn';
+  cards.push({
+    status: wdStatus, name: 'اولین برداشت (First Withdrawal)',
+    val: 'روز ' + fa(Math.min(a.dayNo, 999)) + ' از ۳۰',
+    bar: wdBar,
+    sub: a.dayNo >= 30
+      ? 'شرط ۳۰ روز از شروع حساب پاس شد ✓ — اولین برداشت فعال است.'
+      : 'شروع حساب: ' + jalDateLabel(a.startKey) + ' · <b>' + fa(Math.max(0, 30 - a.dayNo)) + ' روز</b> تا فعال شدن برداشت',
+    foot: 'شرط: گذشت ۳۰ روز از شروع · حداقل برداشت $50 · تقسیم سود تا ۹۰٪'
+  });
+
+  $('rulesBox').innerHTML = cards.map(ruleCardHtml).join('');
+
+  /* reminders */
+  var reminders = [
+    'استاپ‌لاس اجباری: حداقل با <b>زیر ۵ دقیقه</b> پس از ورود باید ثبت شده باشد.',
+    'بدون هجینگ: باز کردن پوزیشن مخالف روی همان نماد تا <b>۲ ثانیه</b> ممنوع.',
+    'بدون مارتینگل: تا <b>۶ ساعت</b> پس از هر ضرر، حجم پله بعدی <b>۱.۵ برابر</b> نباشد.',
+    'سقف معامله: حداکثر <b>۲۵ معامله در ساعت</b> و <b>۶۰ معامله در روز</b>.'
+  ];
+  $('remindersBox').innerHTML = reminders.map(function(t){
+    return '<div class="rem-item"><span class="rem-dot"></span><span>' + t + '</span></div>';
+  }).join('');
+}
+
+/* =====================================================================
+   RENDER — PLAN (checklist)
+   ===================================================================== */
+var CHECKLIST_ITEMS = [
+  { id:'trend', text:'هم‌جهتی روند (M5 / M15 / H1 EMA20/50)' },
+  { id:'pullback', text:'ورود روی پولبک/ریجکت واقعی (بدون تعقیب کندل کشیده)' },
+  { id:'stop', text:'استاپ‌لاس مشخص پشت سقف/کف + ATR (ثبت از لحظه اول)' },
+  { id:'size', text:'حجم ثابت و منطقی (بدون مارتینگل / انتقام)' },
+  { id:'rr', text:'حداقل R:R ≥ ۱:۱.۵ (مطابق قانون SV Funded)' },
+  { id:'time', text:'بررسی زمان (خروج پایان روز ۰۰:۰۰ تهران و فاصله از ریست ۰۰:۳۰)' }
+];
+
+function renderChecklist(){
+  var chk = loadChecklist();
+  var done = 0;
+  var html = CHECKLIST_ITEMS.map(function(it){
+    var on = !!chk[it.id];
+    if(on) done++;
+    return '<button type="button" class="chk-item' + (on ? ' done' : '') + '" data-chk="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="chk-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+      '<span class="chk-text">' + it.text + '</span>' +
+    '</button>';
+  }).join('');
+  $('checklistBox').innerHTML = html;
+  $('planCount').textContent = fa(done) + ' از ' + fa(CHECKLIST_ITEMS.length);
+  $('planBar').style.width = (CHECKLIST_ITEMS.length ? done / CHECKLIST_ITEMS.length * 100 : 0) + '%';
+}
+
+/* =====================================================================
+   RENDER — PSYCHOLOGY
+   ===================================================================== */
+var psychDate = todayKey();
+var pMood = null, pDisc = 3, pNoMart = false;
+
+function renderMoodPills(){
+  $('moodRow').innerHTML = MOODS.map(function(m){
+    return '<button type="button" class="pill-btn' + (pMood === m ? ' active' : '') + '" data-mood="' + esc(m) + '">' + esc(m) + '</button>';
+  }).join('');
+}
+function renderDiscPills(){
+  var h = '';
+  for(var i = 1; i <= 5; i++){
+    h += '<button type="button" class="pill-btn score' + (pDisc === i ? ' active' : '') + '" data-disc="' + i + '">' + fa(i) + '</button>';
+  }
+  $('discRow').innerHTML = h;
+}
+function fillPsychForm(){
+  $('psychDate').value = psychDate;
+  $('psychJal').textContent = weekdayFa(psychDate) + ' ' + jalDateLabel(psychDate) + ' · ' + jalShort(psychDate);
+  var entry = loadPsych(psychDate);
+  pMood = (entry && entry.mood && MOODS.indexOf(entry.mood) >= 0) ? entry.mood : null;
+  pDisc = (entry && isNum(entry.discipline) && Number(entry.discipline) >= 1 && Number(entry.discipline) <= 5) ? Math.round(Number(entry.discipline)) : 3;
+  pNoMart = !!(entry && entry.noMartingale);
+  $('noMartingale').checked = pNoMart;
+  $('psychNote').value = (entry && typeof entry.note === 'string') ? entry.note : '';
+  renderMoodPills();
+  renderDiscPills();
+}
+function renderPsychTable(){
+  var all = loadAllPsych();
+  var map = loadTradesMap();
+  var keys = Object.keys(all).sort().reverse();
+  var agg = {};
+  keys.forEach(function(dk){
+    var e = all[dk];
+    var m = e && e.mood ? String(e.mood) : 'بدون حالت';
+    if(!agg[m]) agg[m] = { days:0, pnl:0, discSum:0, discCnt:0 };
+    agg[m].days++;
+    agg[m].pnl += dayPnlOf(map, dk);
+    if(e && isNum(e.discipline)){ agg[m].discSum += Number(e.discipline); agg[m].discCnt++; }
+  });
+  var order = MOODS.concat(['بدون حالت']);
+  var rows = order.filter(function(m){ return agg[m]; }).map(function(m){
+    var v = agg[m];
+    var avg = v.discCnt ? (v.discSum / v.discCnt).toFixed(1) : '—';
+    var cls = v.pnl > 0 ? 'up' : (v.pnl < 0 ? 'dn' : 'mut');
+    return '<tr>' +
+      '<td class="td-mood">' + esc(m) + '</td>' +
+      '<td>' + fa(v.days) + ' روز</td>' +
+      '<td class="num ' + cls + '">' + money(v.pnl, v.pnl !== 0) + '</td>' +
+      '<td class="num">' + avg + '</td>' +
+    '</tr>';
+  }).join('');
+  if(!rows){
+    $('moodTable').innerHTML = '<tr><td style="color:var(--dim);text-align:center;padding:14px 8px;">هنوز یادداشت روان‌شناسی ثبت نشده.</td></tr>';
+  } else {
+    $('moodTable').innerHTML = '<thead><tr><th>حال‌وهوا</th><th>روز</th><th>جمع سود/زیان</th><th>میانگین انضباط</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  var notes = keys.filter(function(dk){ return all[dk] && all[dk].note; }).slice(0, 8);
+  if(!notes.length){
+    $('psychNotes').innerHTML = '<div class="empty-note">هنوز یادداشتی ننوشتی — بعد از هر روز معاملاتی یک خط بنویس.</div>';
+  } else {
+    $('psychNotes').innerHTML = notes.map(function(dk){
+      var e = all[dk];
+      var meta = [];
+      if(isNum(e.discipline)) meta.push('انضباط ' + fa(e.discipline) + '/۵');
+      if(e.noMartingale) meta.push('بدون مارتینگل ✓');
+      return '<div class="note-item">' +
+        '<div class="note-head"><span>' + jalDateLabel(dk) + ' · <span class="num">' + dk + '</span></span>' + (e.mood ? '<span class="note-mood">' + esc(e.mood) + '</span>' : '') + '</div>' +
+        '<div class="note-text">' + esc(e.note) + '</div>' +
+        (meta.length ? '<div class="note-meta">' + meta.join(' · ') + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+}
+
+/* =====================================================================
+   RENDER — SHEET (day modal + trade form)
+   ===================================================================== */
+var sheetDate = null, editId = null, delArmed = null, delTimer = null;
+
+function openSheet(dk){
+  sheetDate = dk;
+  editId = null;
+  delArmed = null;
+  var sheet = $('sheet'), backdrop = $('sheetBackdrop');
+  renderSheet();
+  sheet.hidden = false; backdrop.hidden = false;
+  sheet.scrollTop = 0;
+  requestAnimationFrame(function(){
+    sheet.scrollTop = 0;
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+  });
+  document.body.classList.add('sheet-open');
+}
+function rerenderSheetKeepScroll(){
+  var sheet = $('sheet');
+  var sc = sheet.scrollTop;
+  renderSheet();
+  sheet.scrollTop = sc;
+}
+function closeSheet(){
+  var sheet = $('sheet'), backdrop = $('sheetBackdrop');
+  sheet.classList.remove('open');
+  backdrop.classList.remove('open');
+  document.body.classList.remove('sheet-open');
+  setTimeout(function(){
+    if(!sheet.classList.contains('open')){ sheet.hidden = true; backdrop.hidden = true; }
+  }, 280);
+  sheetDate = null; editId = null; delArmed = null;
+}
+
+function optionsHtml(list, cur){
+  var arr = list.slice();
+  if(arr.indexOf(cur) < 0) arr.unshift(cur);
+  return arr.map(function(v){
+    return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>';
+  }).join('');
+}
+
+function tradeCardHtml(t, pctOfDay, dk){
+  var win = t.pnl > 0, lose = t.pnl < 0;
+  var cls = win ? 'pos' : (lose ? 'neg' : '');
+  var sign = win ? 'up' : (lose ? 'dn' : 'mut');
+  var meta = [];
+  meta.push('<span class="num">' + dk + '</span>');
+  meta.push(jalDateLabel(dk));
+  var priceParts = [];
+  if(t.entry != null) priceParts.push('ورود <span class="num">' + priceFmt(t.entry) + '</span>');
+  if(t.sl != null) priceParts.push('SL <span class="num">' + priceFmt(t.sl) + '</span>');
+  if(t.tp != null) priceParts.push('TP <span class="num">' + priceFmt(t.tp) + '</span>');
+  var priceLine = priceParts.join('<span class="sep"> · </span>');
+  var extra = [];
+  extra.push(esc(t.setup));
+  extra.push(esc(t.emotion));
+  if(t.r != null) extra.push('<span class="num">R = ' + priceFmt(t.r) + '</span>');
+  extra.push(t.slFirst ? 'SL از لحظه اول ✓' : '<span class="dn">SL ثبت نشده بود</span>');
+  return '<div class="trade-card ' + cls + '">' +
+    '<div class="tc-top">' +
+      '<div class="tc-left">' +
+        '<span class="dir-pill ' + (t.dir === 'SELL' ? 'sell' : 'buy') + '">' + t.dir + '</span>' +
+        '<span class="tc-sym">' + esc(t.symbol) + '</span>' +
+        '<span class="tc-lot num">' + priceFmt(t.lot) + ' lot</span>' +
+      '</div>' +
+      '<div class="tc-pnl"><b class="num ' + sign + '">' + money(t.pnl, true) + '</b><span class="num ' + sign + '">' + pctFmt(pctOfDay, true) + ' حساب</span></div>' +
+    '</div>' +
+    '<div class="tc-meta">' + meta.join('<span class="sep"> · </span>') + '</div>' +
+    (priceLine ? '<div class="tc-meta">' + priceLine + '</div>' : '') +
+    '<div class="tc-meta">' + extra.join('<span class="sep"> · </span>') + '</div>' +
+    (t.note ? '<div class="tc-note">' + esc(t.note) + '</div>' : '') +
+    '<div class="tc-actions">' +
+      '<button type="button" class="tc-btn" data-action="edit" data-id="' + esc(t.id) + '">ویرایش</button>' +
+      '<button type="button" class="tc-btn del' + (delArmed === t.id ? ' armed' : '') + '" data-action="del" data-id="' + esc(t.id) + '">' + (delArmed === t.id ? 'مطمئنی؟ بزن حذف' : 'حذف') + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderSheet(){
+  if(!sheetDate) return;
+  var map = loadTradesMap();
+  var st = getSettings();
+  var dk = sheetDate;
+  var trades = map[dk] || [];
+  var startBal = dayStartBalance(map, dk, st.initial);
+  var pnl = dayPnlOf(map, dk);
+  var cnt = trades.length;
+  var pctOfDay = startBal > 0 ? pnl / startBal * 100 : 0;
+  var sumCls = pnl > 0 ? 'win' : (pnl < 0 ? 'loss' : '');
+  var sumSign = pnl > 0 ? 'up' : (pnl < 0 ? 'dn' : 'mut');
+
+  var editing = null;
+  if(editId){
+    for(var i = 0; i < trades.length; i++){ if(trades[i].id === editId){ editing = trades[i]; break; } }
+  }
+
+  var listHtml;
+  if(!trades.length){
+    listHtml = '<div class="empty-note">هنوز معامله‌ای برای این روز ثبت نشده — از فرم پایین اضافه کن.</div>';
+  } else {
+    listHtml = trades.map(function(t){
+      var tpct = startBal > 0 ? t.pnl / startBal * 100 : 0;
+      return tradeCardHtml(t, tpct, dk);
+    }).join('');
+  }
+
+  var f = editing || {
+    symbol:'XAUUSDm', dir:'BUY', lot:0.01, entry:null, sl:null, tp:null, pnl:null, r:null,
+    setup:SETUPS[0], emotion:EMOTIONS[0], slFirst:true, note:''
+  };
+  var symVal = f.symbol || 'XAUUSDm';
+  var dirVal = f.dir === 'SELL' ? 'SELL' : 'BUY';
+  var chipHtml = SYMBOLS.map(function(s){
+    return '<button type="button" class="chip' + (s === symVal ? ' active' : '') + '" data-action="chip" data-val="' + esc(s) + '">' + esc(s) + '</button>';
+  }).join('');
+  /* if imported symbol isn't in quick list, keep its chip too */
+  if(SYMBOLS.indexOf(symVal) < 0){
+    chipHtml += '<button type="button" class="chip active" data-action="chip" data-val="' + esc(symVal) + '">' + esc(symVal) + '</button>';
+  }
+
+  var formHtml =
+    '<form id="tradeForm" class="trade-form" novalidate>' +
+      '<div class="tf-title">' + (editing ? 'ویرایش معامله' : 'ثبت معامله جدید') + '</div>' +
+      '<div class="tf-grid">' +
+        '<div class="tf-field span2">' +
+          '<label for="f-symbol">نماد</label>' +
+          '<input id="f-symbol" class="input num-in" type="text" autocomplete="off" spellcheck="false" value="' + esc(symVal) + '" style="text-align:left;">' +
+          '<div class="chip-row">' + chipHtml + '</div>' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label>جهت</label>' +
+          '<div class="dir-pills">' +
+            '<button type="button" class="dir-pill-btn buy' + (dirVal === 'BUY' ? ' active' : '') + '" data-action="dir" data-val="BUY">BUY</button>' +
+            '<button type="button" class="dir-pill-btn sell' + (dirVal === 'SELL' ? ' active' : '') + '" data-action="dir" data-val="SELL">SELL</button>' +
+          '</div>' +
+          '<input type="hidden" id="f-dir" value="' + dirVal + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-lot">حجم (Lot)</label>' +
+          '<input id="f-lot" class="input num-in" type="number" step="0.01" inputmode="decimal" value="' + (f.lot != null ? priceFmt(f.lot) : '0.01') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-entry">ورود (Entry)</label>' +
+          '<input id="f-entry" class="input num-in" type="number" step="any" inputmode="decimal" placeholder="0.00" value="' + (f.entry != null ? priceFmt(f.entry) : '') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-sl">استاپ‌لاس (SL)</label>' +
+          '<input id="f-sl" class="input num-in" type="number" step="any" inputmode="decimal" placeholder="0.00" value="' + (f.sl != null ? priceFmt(f.sl) : '') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-tp">تارگت (TP)</label>' +
+          '<input id="f-tp" class="input num-in" type="number" step="any" inputmode="decimal" placeholder="0.00" value="' + (f.tp != null ? priceFmt(f.tp) : '') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-pnl">سود/زیان ($) <span class="req">*</span></label>' +
+          '<input id="f-pnl" class="input num-in" type="number" step="any" inputmode="decimal" placeholder="12.50" value="' + (editing && f.pnl != null ? priceFmt(f.pnl) : '') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-r">R-Multiple (اختیاری)</label>' +
+          '<input id="f-r" class="input num-in" type="number" step="0.01" inputmode="decimal" placeholder="1.5" value="' + (f.r != null ? priceFmt(f.r) : '') + '">' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-setup">ستاپ</label>' +
+          '<div class="sel-wrap"><select id="f-setup" class="input">' + optionsHtml(SETUPS, f.setup || SETUPS[0]) + '</select></div>' +
+        '</div>' +
+        '<div class="tf-field">' +
+          '<label for="f-emotion">احساس / انضباط</label>' +
+          '<div class="sel-wrap"><select id="f-emotion" class="input">' + optionsHtml(EMOTIONS, f.emotion || EMOTIONS[0]) + '</select></div>' +
+        '</div>' +
+        '<div class="tf-field span2">' +
+          '<label class="switch-row"><input type="checkbox" id="f-slfirst"' + (f.slFirst ? ' checked' : '') + '><span class="chk"></span> استاپ‌لاس از لحظه اول ثبت بود</label>' +
+        '</div>' +
+        '<div class="tf-field span2">' +
+          '<label for="f-note">یادداشت</label>' +
+          '<textarea id="f-note" class="input" rows="2" placeholder="چه چیز خوب بود؟ چه چیزی رو بهتره انجام بدم؟">' + esc(f.note || '') + '</textarea>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tf-actions">' +
+        '<button type="submit" class="gold-btn">' + (editing ? 'ذخیره تغییرات' : 'ثبت معامله') + '</button>' +
+        (editing ? '<button type="button" class="ghost-btn" data-action="cancel-edit">لغو ویرایش</button>' : '') +
+      '</div>' +
+    '</form>';
+
+  $('sheetContent').innerHTML =
+    '<div class="sh-head">' +
+      '<div>' +
+        '<div class="sh-greg">' + esc(gregFaDate(dk)) + '</div>' +
+        '<div class="sh-jal">' + jalDateLabel(dk) + ' · <span class="num">' + dk + '</span></div>' +
+      '</div>' +
+      '<button type="button" class="icon-btn" data-action="close" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+    '</div>' +
+    '<div class="sh-sum ' + sumCls + '">' +
+      '<div class="sh-sum-main"><span>سود/زیان روز</span><b class="num ' + sumSign + '">' + money(pnl, true) + '</b><span class="pct-badge num ' + sumSign + '">' + pctFmt(pctOfDay, pnl !== 0) + '</span></div>' +
+      '<div class="sh-sum-sub"><span>' + fa(cnt) + ' معامله</span><span>بالانس ابتدای روز <span class="num">' + money(startBal) + '</span></span><span>درصد نسبت به بالانس ابتدای روز</span></div>' +
+    '</div>' +
+    '<div class="day-trades">' + listHtml + '</div>' +
+    formHtml;
+}
+
+function saveTradeFromForm(){
+  if(!sheetDate) return;
+  var pnlRaw = $('f-pnl').value.trim();
+  var pnl = Number(pnlRaw);
+  if(pnlRaw === '' || !isFinite(pnl)){
+    toast('مبلغ سود/زیان ($) را وارد کن');
+    $('f-pnl').focus();
+    return;
+  }
+  var sym = ($('f-symbol').value || '').trim() || 'XAUUSDm';
+  var dir = $('f-dir').value === 'SELL' ? 'SELL' : 'BUY';
+  var lotRaw = $('f-lot').value.trim();
+  var lot = lotRaw === '' ? 0.01 : Number(lotRaw);
+  if(!isFinite(lot) || lot < 0) lot = 0.01;
+  var entry = $('f-entry').value.trim() === '' ? null : Number($('f-entry').value);
+  var sl = $('f-sl').value.trim() === '' ? null : Number($('f-sl').value);
+  var tp = $('f-tp').value.trim() === '' ? null : Number($('f-tp').value);
+  var r = $('f-r').value.trim() === '' ? null : Number($('f-r').value);
+  var map = loadTradesMap();
+  var arr = (map[sheetDate] || []).slice();
+  var obj = {
+    id: editId || ('t-' + Date.now()),
+    symbol: sym,
+    dir: dir,
+    lot: lot,
+    entry: isFinite(entry) ? entry : null,
+    sl: isFinite(sl) ? sl : null,
+    tp: isFinite(tp) ? tp : null,
+    pnl: pnl,
+    r: (r != null && isFinite(r)) ? r : null,
+    setup: $('f-setup').value,
+    emotion: $('f-emotion').value,
+    slFirst: $('f-slfirst').checked,
+    note: $('f-note').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  var found = false;
+  if(editId){
+    for(var i = 0; i < arr.length; i++){
+      if(arr[i].id === editId){
+        obj.id = editId;
+        if(arr[i].createdAt) obj.createdAt = arr[i].createdAt;
+        arr[i] = normalizeTrade(obj);
+        found = true;
+        break;
+      }
+    }
+  }
+  if(!found) arr.push(normalizeTrade(obj));
+  LS.set(TR_PREFIX + sheetDate, JSON.stringify(arr));
+  var wasEdit = !!editId;
+  editId = null;
+  rerenderSheetKeepScroll();
+  renderJournal();
+  renderAnalytics();
+  toast(wasEdit ? 'معامله ویرایش شد' : 'معامله ثبت شد');
+}
+
+function deleteTrade(id){
+  if(!sheetDate) return;
+  var map = loadTradesMap();
+  var arr = (map[sheetDate] || []).filter(function(t){ return t.id !== id; });
+  if(arr.length) LS.set(TR_PREFIX + sheetDate, JSON.stringify(arr));
+  else LS.remove(TR_PREFIX + sheetDate);
+  delArmed = null;
+  if(editId === id) editId = null;
+  rerenderSheetKeepScroll();
+  renderJournal();
+  renderAnalytics();
+  toast('معامله حذف شد');
+}
+
+/* =====================================================================
+   RENDER — SETTINGS / BACKUP
+   ===================================================================== */
+function fillSettingsForm(){
+  var st = getSettings();
+  $('sInitial').value = st.initial;
+  $('sDaily').value = st.dailyLossPct;
+  $('sDD').value = st.trailingDDPct;
+  $('sDays').value = st.minDays;
+  $('sCons').value = st.consistencyPct;
+  $('sStart').value = st.startDate;
+}
+
+function saveSettings(){
+  var initial = Number($('sInitial').value);
+  var daily = Number($('sDaily').value);
+  var dd = Number($('sDD').value);
+  var days = Number($('sDays').value);
+  var cons = Number($('sCons').value);
+  var start = $('sStart').value;
+  if(!isFinite(initial) || initial <= 0){ toast('بالانس اولیه باید عدد مثبت باشد'); return; }
+  if(!isFinite(daily) || daily <= 0){ toast('حد ضرر روزانه باید عدد مثبت باشد'); return; }
+  if(!isFinite(dd) || dd <= 0){ toast('دراودان تریلینگ باید عدد مثبت باشد'); return; }
+  if(!isFinite(days) || days < 1){ toast('حداقل روز معاملاتی باید ۱ یا بیشتر باشد'); return; }
+  if(!isFinite(cons) || cons <= 0 || cons > 100){ toast('قانون ثبات باید بین ۱ تا ۱۰۰ باشد'); return; }
+  if(!isYmd(start)) start = DEFAULT_SETTINGS.startDate;
+  LS.set(SET_KEY, JSON.stringify({
+    initial: initial, dailyLossPct: daily, trailingDDPct: dd,
+    minDays: Math.round(days), consistencyPct: cons, startDate: start
+  }));
+  fillSettingsForm();
+  renderJournal();
+  renderAnalytics();
+  toast('تنظیمات ذخیره شد');
+}
+
+function buildBackup(){
+  return {
+    app: 'kamangar-journal',
+    schema: 1,
+    exportedAt: new Date().toISOString(),
+    settings: getSettings(),
+    trades: loadTradesMap(),
+    psych: loadAllPsych(),
+    checklist: loadChecklist()
+  };
+}
+function exportBackup(){
+  var out = buildBackup();
+  var blob = new Blob([JSON.stringify(out, null, 2)], { type:'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'kamangar-journal-' + todayKey() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+  toast('فایل پشتیبان ساخته شد');
+}
+
+var pendingImport = null;
+function normalizeBackup(obj){
+  if(!obj || typeof obj !== 'object') throw new Error('bad');
+  var tradesIn = (obj.trades && typeof obj.trades === 'object') ? obj.trades : null;
+  if(!tradesIn) throw new Error('no-trades');
+  var trades = {};
+  Object.keys(tradesIn).forEach(function(k){
+    if(isYmd(k) && Array.isArray(tradesIn[k]) && tradesIn[k].length){
+      trades[k] = tradesIn[k].map(normalizeTrade);
+    }
+  });
+  var psych = {};
+  if(obj.psych && typeof obj.psych === 'object'){
+    Object.keys(obj.psych).forEach(function(k){
+      if(isYmd(k) && obj.psych[k] && typeof obj.psych[k] === 'object') psych[k] = obj.psych[k];
+    });
+  }
+  return {
+    trades: trades,
+    psych: psych,
+    settings: (obj.settings && typeof obj.settings === 'object') ? obj.settings : null,
+    checklist: (obj.checklist && typeof obj.checklist === 'object') ? obj.checklist : null
+  };
+}
+function handleImportFile(file){
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var obj = JSON.parse(String(rd.result));
+      var data = normalizeBackup(obj);
+      pendingImport = data;
+      var tDates = Object.keys(data.trades).length;
+      var tCount = 0;
+      Object.keys(data.trades).forEach(function(k){ tCount += data.trades[k].length; });
+      var pCount = Object.keys(data.psych).length;
+      $('importPreview').innerHTML =
+        '<div>بازیابی: <b>' + fa(tCount) + ' معامله</b> در ' + fa(tDates) + ' روز · ' + fa(pCount) + ' یادداشت روان‌شناسی' + (data.settings ? ' · همراه تنظیمات' : '') + '</div>' +
+        '<div class="btn-row mt8">' +
+          '<button type="button" class="gold-btn" id="applyImportBtn" style="width:auto;padding:0 16px;">اعمال بازیابی</button>' +
+          '<button type="button" class="ghost-btn" id="cancelImportBtn">لغو</button>' +
+        '</div>' +
+        '<div style="font-size:10.5px;color:var(--dim);margin-top:6px;">داده‌های فعلی معاملات و روان‌شناسی با این فایل جایگزین می‌شن.</div>';
+    }catch(err){
+      pendingImport = null;
+      $('importPreview').innerHTML = '<div class="err-line">فایل JSON معتبر نبود یا ساختار پشتیبان کمانگر را نداشت.</div>';
+    }
+  };
+  rd.readAsText(file);
+}
+function applyImport(){
+  if(!pendingImport) return;
+  LS.keys().forEach(function(k){
+    if(k.indexOf(TR_PREFIX) === 0 || k.indexOf(PS_PREFIX) === 0) LS.remove(k);
+  });
+  Object.keys(pendingImport.trades).forEach(function(k){
+    LS.set(TR_PREFIX + k, JSON.stringify(pendingImport.trades[k]));
+  });
+  Object.keys(pendingImport.psych).forEach(function(k){
+    LS.set(PS_PREFIX + k, JSON.stringify(pendingImport.psych[k]));
+  });
+  if(pendingImport.settings){
+    var s = pendingImport.settings;
+    var out = {
+      initial: numOr(s.initial, DEFAULT_SETTINGS.initial),
+      dailyLossPct: numOr(s.dailyLossPct, DEFAULT_SETTINGS.dailyLossPct),
+      trailingDDPct: numOr(s.trailingDDPct, DEFAULT_SETTINGS.trailingDDPct),
+      minDays: Math.round(numOr(s.minDays, DEFAULT_SETTINGS.minDays)),
+      consistencyPct: numOr(s.consistencyPct, DEFAULT_SETTINGS.consistencyPct),
+      startDate: isYmd(s.startDate) ? s.startDate : DEFAULT_SETTINGS.startDate
+    };
+    LS.set(SET_KEY, JSON.stringify(out));
+  }
+  if(pendingImport.checklist) LS.set(CHK_KEY, JSON.stringify(pendingImport.checklist));
+  pendingImport = null;
+  $('importPreview').innerHTML = '<div class="gold">بازیابی انجام شد ✓</div>';
+  fillSettingsForm();
+  fillPsychForm();
+  renderAll();
+  toast('داده‌ها بازیابی شد');
+}
+
+var resetArmed = false, resetTimer = null;
+function handleReset(){
+  var btn = $('resetBtn');
+  if(!resetArmed){
+    resetArmed = true;
+    btn.classList.add('armed');
+    btn.textContent = 'مطمئنی؟ دوباره بزن تا پاک شه';
+    resetTimer = setTimeout(function(){
+      resetArmed = false;
+      btn.classList.remove('armed');
+      btn.textContent = 'پاک کردن همه داده‌ها';
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  btn.classList.remove('armed');
+  btn.textContent = 'پاک کردن همه داده‌ها';
+  LS.keys().forEach(function(k){ if(k.indexOf('kf_') === 0) LS.remove(k); });
+  editId = null; sheetDate = null; checklist = {};
+  pMood = null; pDisc = 3; pNoMart = false;
+  $('importPreview').innerHTML = '';
+  fillSettingsForm();
+  fillPsychForm();
+  renderAll();
+  toast('همه داده‌ها پاک شد');
+}
+
+/* =====================================================================
+   TABS, TOAST, INIT
+   ===================================================================== */
+var checklist = {};
+
+function renderAll(){
+  renderJournal();
+  renderAnalytics();
+  renderChecklist();
+  renderPsychTable();
+}
+
+function switchTab(name){
+  var views = document.querySelectorAll('.view');
+  for(var i = 0; i < views.length; i++){
+    views[i].classList.toggle('active', views[i].id === 'view-' + name);
+  }
+  var tabs = document.querySelectorAll('.tab');
+  for(var j = 0; j < tabs.length; j++){
+    tabs[j].classList.toggle('active', tabs[j].getAttribute('data-tab') === name);
+  }
+  if(name === 'journal'){ renderJournal(); }
+  else if(name === 'analytics'){ renderAnalytics(); }
+  else if(name === 'plan'){ renderChecklist(); }
+  else if(name === 'psych'){ fillPsychForm(); renderPsychTable(); }
+  else if(name === 'settings'){ fillSettingsForm(); }
+  window.scrollTo(0, 0);
+}
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+}
+
+function prevMonth(){
+  viewM--;
+  if(viewM < 0){ viewM = 11; viewY--; }
+  renderMonthHeader();
+  renderCalendar(loadTradesMap(), getSettings());
+}
+function nextMonth(){
+  viewM++;
+  if(viewM > 11){ viewM = 0; viewY++; }
+  renderMonthHeader();
+  renderCalendar(loadTradesMap(), getSettings());
+}
+function goToday(){
+  var n = new Date();
+  viewY = n.getFullYear(); viewM = n.getMonth();
+  renderMonthHeader();
+  renderCalendar(loadTradesMap(), getSettings());
+}
+
+function init(){
+  /* tabs */
+  $('tabbar').addEventListener('click', function(e){
+    var b = e.target.closest('.tab');
+    if(b) switchTab(b.getAttribute('data-tab'));
+  });
+
+  /* journal calendar */
+  $('calBody').addEventListener('click', function(e){
+    var b = e.target.closest('[data-day]');
+    if(b) openSheet(b.getAttribute('data-day'));
+  });
+  $('prevMonthBtn').addEventListener('click', prevMonth);
+  $('nextMonthBtn').addEventListener('click', nextMonth);
+  $('todayChip').addEventListener('click', goToday);
+  $('quickAddBtn').addEventListener('click', function(){ openSheet(todayKey()); });
+
+  /* sheet */
+  $('sheetBackdrop').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if(!el) return;
+    var act = el.getAttribute('data-action');
+    if(act === 'close'){ closeSheet(); }
+    else if(act === 'chip'){
+      var v = el.getAttribute('data-val');
+      $('f-symbol').value = v;
+      var chips = $('sheetContent').querySelectorAll('.chip');
+      for(var i = 0; i < chips.length; i++){
+        chips[i].classList.toggle('active', chips[i].getAttribute('data-val') === v);
+      }
+    }
+    else if(act === 'dir'){
+      var d = el.getAttribute('data-val');
+      $('f-dir').value = d;
+      var btns = $('sheetContent').querySelectorAll('.dir-pill-btn');
+      for(var j = 0; j < btns.length; j++){
+        btns[j].classList.toggle('active', btns[j].getAttribute('data-val') === d);
+      }
+    }
+    else if(act === 'edit'){
+      editId = el.getAttribute('data-id');
+      delArmed = null;
+      renderSheet();
+      var form = $('tradeForm');
+      if(form) form.scrollIntoView({ block:'start', behavior:'smooth' });
+    }
+    else if(act === 'cancel-edit'){
+      editId = null;
+      rerenderSheetKeepScroll();
+    }
+    else if(act === 'del'){
+      var id = el.getAttribute('data-id');
+      if(delArmed === id){
+        clearTimeout(delTimer);
+        deleteTrade(id);
+      } else {
+        delArmed = id;
+        rerenderSheetKeepScroll();
+        clearTimeout(delTimer);
+        delTimer = setTimeout(function(){ delArmed = null; if(sheetDate) rerenderSheetKeepScroll(); }, 3500);
+      }
+    }
+  });
+  $('sheet').addEventListener('submit', function(e){
+    if(e.target && e.target.id === 'tradeForm'){
+      e.preventDefault();
+      saveTradeFromForm();
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && sheetDate) closeSheet();
+  });
+
+  /* plan checklist */
+  $('checklistBox').addEventListener('click', function(e){
+    var b = e.target.closest('[data-chk]');
+    if(!b) return;
+    var id = b.getAttribute('data-chk');
+    checklist = loadChecklist();
+    if(checklist[id]) delete checklist[id]; else checklist[id] = true;
+    var any = Object.keys(checklist).length > 0;
+    if(any) LS.set(CHK_KEY, JSON.stringify(checklist));
+    else LS.remove(CHK_KEY);
+    renderChecklist();
+  });
+  $('planResetBtn').addEventListener('click', function(){
+    checklist = {};
+    LS.remove(CHK_KEY);
+    renderChecklist();
+    toast('چک‌لیست برای معامله بعد ریست شد');
+  });
+
+  /* psychology */
+  $('psychDate').addEventListener('change', function(){
+    var v = this.value;
+    if(isYmd(v)){ psychDate = v; fillPsychForm(); }
+  });
+  $('psychTodayBtn').addEventListener('click', function(){
+    psychDate = todayKey();
+    fillPsychForm();
+  });
+  $('moodRow').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mood]');
+    if(!b) return;
+    pMood = b.getAttribute('data-mood');
+    renderMoodPills();
+  });
+  $('discRow').addEventListener('click', function(e){
+    var b = e.target.closest('[data-disc]');
+    if(!b) return;
+    pDisc = Number(b.getAttribute('data-disc'));
+    renderDiscPills();
+  });
+  $('noMartingale').addEventListener('change', function(){ pNoMart = this.checked; });
+  $('psychSaveBtn').addEventListener('click', function(){
+    var note = $('psychNote').value.trim();
+    if(!pMood && !note && !pNoMart){
+      toast('اول حالت روز یا یک یادداشت بنویس');
+      return;
+    }
+    var obj = {
+      mood: pMood,
+      discipline: pDisc,
+      noMartingale: pNoMart,
+      note: note,
+      updatedAt: new Date().toISOString()
+    };
+    LS.set(PS_PREFIX + psychDate, JSON.stringify(obj));
+    renderPsychTable();
+    toast('یادداشت روز ذخیره شد');
+  });
+
+  /* settings */
+  $('saveSettingsBtn').addEventListener('click', saveSettings);
+  $('exportBtn').addEventListener('click', exportBackup);
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if(f) handleImportFile(f);
+    this.value = '';
+  });
+  $('importPreview').addEventListener('click', function(e){
+    if(e.target.id === 'applyImportBtn') applyImport();
+    if(e.target.id === 'cancelImportBtn'){ pendingImport = null; $('importPreview').innerHTML = ''; }
+  });
+  $('resetBtn').addEventListener('click', handleReset);
+
+  /* cross-tab / external state updates */
+  window.addEventListener('storage', function(){
+    renderAll();
+  });
+
+  renderAll();
+  fillPsychForm();
+  fillSettingsForm();
+}
+
+init();
+</script>
+</body>
+</html>
